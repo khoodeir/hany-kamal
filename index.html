@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="milex-session.js"></script>
+<script src="milex-theme-sync.js" data-apply="1"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="pageTitle">بوابة الدخول | Tensor </title>
+<script>
+
+  (function(){
+    try{
+      var theme = localStorage.getItem('tn.mgTheme') || 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+    }catch(e){}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+
+  :root{
+    --bg-main:#F8F5F5;
+    --bg-secondary:#F1EAEA;
+    --bg-dark-beige:#E9DFDF;
+    --card-bg:#FFFFFF;
+    --text-main:#1C1414;
+    --text-secondary:#6B6060;
+    --petrol:#C80D0D;
+    --petrol-dark:#1C0E0E;
+    --wood:#F80606;
+    --wood-light:#FA3936;
+    --border:#E7E2E2;
+
+    --ink:var(--text-main);
+    --ink-2:var(--petrol-dark);
+    --muted:var(--text-secondary);
+    --paper:var(--bg-main);
+    --card:var(--card-bg);
+    --line:var(--border);
+    --gold:var(--petrol);
+    --gold-2:var(--petrol-dark);
+    --gold-soft:rgba(200,13,13,0.08);
+    --gold-soft-2:rgba(200,13,13,0.16);
+    --success:#2E7D32;
+    --success-soft:rgba(46,125,50,0.14);
+    --error:#E14B4B;
+    --error-soft:rgba(225,75,75,0.13);
+    --on-accent:#ffffff;
+    --shadow-sm:0 2px 8px rgba(28,20,20,0.07);
+    --shadow-md:0 10px 28px rgba(28,20,20,0.09);
+    --shadow-lg:0 24px 60px rgba(28,20,20,0.14);
+  }
+  [data-theme="dark"]{
+    --ink:#F4EDED;
+    --ink-2:#E2A9A5;
+    --muted:#AF9E9E;
+    --paper:#171717;
+    --card:#232323;
+    --line:#3A2222;
+    --gold:#DC6765;
+    --gold-2:#E2A9A5;
+    --gold-soft:rgba(87,75,75,0.16);
+    --gold-soft-2:rgba(87,75,75,0.26);
+    --success:#6CCB78;
+    --success-soft:rgba(46,125,50,0.16);
+    --error:#FF7A7A;
+    --error-soft:rgba(255,122,122,0.16);
+    --on-accent:#19100F;
+    --shadow-sm:0 2px 8px rgba(0,0,0,0.30);
+    --shadow-md:0 10px 28px rgba(0,0,0,0.40);
+    --shadow-lg:0 24px 60px rgba(0,0,0,0.5);
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0; min-height:100vh; color:var(--ink);
+    font-family:'Inter',sans-serif;
+    background-color:var(--paper);
+    background-image:
+      radial-gradient(circle at 12% 8%, var(--gold-soft-2), transparent 42%),
+      radial-gradient(circle at 88% 92%, var(--gold-soft-2), transparent 42%),
+      repeating-radial-gradient(circle at 50% 0%, rgba(200,13,13,0.05) 0px, rgba(200,13,13,0.05) 1px, transparent 1px, transparent 90px),
+      linear-gradient(165deg, var(--paper) 0%, var(--card) 100%);
+    background-size:auto, auto, auto, auto;
+    background-attachment:fixed, fixed, fixed, fixed;
+    display:flex; flex-direction:column; align-items:center;
+    padding:28px 18px 40px;
+    transition:background .2s ease, color .2s ease;
+  }
+  [dir="rtl"] body{ font-family:'Cairo',sans-serif; }
+
+  .topbar{
+    width:100%; max-width:920px; display:flex; justify-content:space-between; align-items:center;
+    gap:10px; margin-bottom:6px;
+  }
+  .topbar-left{ display:flex; align-items:center; gap:8px; }
+  .icon-toggle-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    height:38px; padding:0 14px; border-radius:10px;
+    background:var(--card); border:1px solid var(--line); color:var(--ink);
+    font-family:'Inter',sans-serif; font-size:12.5px; font-weight:700;
+    cursor:pointer; box-shadow:var(--shadow-sm);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .icon-toggle-btn:hover{ transform:translateY(-1px); box-shadow:var(--shadow-md); }
+
+  .hero{ text-align:center; margin-top:18px; margin-bottom:34px; }
+ .brand-mark{
+    width:min(340px,80vw);
+    aspect-ratio:1000 / 445;
+    margin:0 auto 18px;
+    background-image:url("logo.webp");
+    background-repeat:no-repeat;
+    background-position:center;
+    background-size:contain;
+    filter:drop-shadow(0 8px 18px rgba(200,13,13,0.18));
+}
+  [data-theme="dark"] .brand-mark{ background-image:url("logo-dark.webp"); filter:drop-shadow(0 8px 22px rgba(0,0,0,0.45)); }
+  .eyebrow{
+    font-size:11px; letter-spacing:0.16em; text-transform:uppercase;
+    color:var(--gold); font-weight:700; margin-bottom:10px;
+  }
+  [dir="rtl"] .eyebrow{ letter-spacing:0.02em; }
+  h1{
+    font-family:'Space Grotesk',sans-serif; font-weight:700;
+    font-size:clamp(30px,5vw,42px); margin:0 0 10px; color:var(--ink-2);
+    letter-spacing:-0.01em;
+  }
+  [dir="rtl"] h1{ font-family:'Cairo',sans-serif; font-weight:800; letter-spacing:0; }
+  .hero h1::after{ content:""; display:block; width:64px; height:4px; border-radius:4px; margin:14px auto 0; background:linear-gradient(90deg,#C80D0D,#F80606); }
+  .subtitle{ color:var(--muted); font-size:15px; max-width:420px; margin:0 auto; line-height:1.6; }
+
+  .roles{
+    width:100%; max-width:960px; display:grid;
+    grid-template-columns:repeat(3,1fr); gap:22px;
+  }
+.hub-grid{
+  width:100%; max-width:960px; margin:0 auto; display:flex; flex-wrap:wrap;
+  justify-content:center; gap:22px;
+}
+.hub-grid .role-card{ flex:0 1 200px; width:200px; max-width:220px; }
+  @media (max-width:760px){
+    .roles{ grid-template-columns:1fr; max-width:420px; }
+    .hub-grid{ max-width:520px; }
+    .hub-grid .role-card{ flex:1 1 150px; }
+  }
+
+
+  .hub-section{ width:100%; max-width:960px; margin:0 auto 34px; }
+  .hub-section-head{ display:flex; align-items:center; gap:14px; margin:0 4px 16px; padding-bottom:12px; border-bottom:1px solid var(--line); position:relative; }
+  .hub-section-head::after{ content:""; position:absolute; bottom:-1px; inset-inline-start:0; width:72px; height:3px; border-radius:3px; background:linear-gradient(90deg,#C80D0D,#F80606); }
+  .hub-section-ico{ width:42px; height:42px; border-radius:13px; display:grid; place-items:center; flex:0 0 auto; background:var(--gold-soft); color:var(--gold); }
+  .hub-section-ico svg{ width:22px; height:22px; }
+  .hub-section-head h3{ margin:0; font-size:19px; font-weight:800; color:var(--ink); font-family:'Cairo',sans-serif; }
+  .hub-section-head p{ margin:2px 0 0; font-size:13px; color:var(--muted); }
+  .hub-section .hub-grid{ justify-content:flex-start; gap:18px; }
+  .hub-section[hidden]{ display:none; }
+  @media (max-width:760px){ .hub-section{ margin-bottom:26px; } .hub-section .hub-grid{ justify-content:center; } }
+
+  .role-card{
+    position:relative; background:var(--card); border:1px solid var(--line);
+    border-radius:22px; padding:34px 24px 28px; text-align:center;
+    cursor:pointer; box-shadow:var(--shadow-sm); text-decoration:none; color:inherit;
+    display:block; overflow:hidden; isolation:isolate;
+    transition:transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease, border-color .22s ease;
+  }
+
+  .role-card::after{
+    content:""; position:absolute; top:0; left:0; right:0; height:4px;
+    background:linear-gradient(90deg, var(--gold) 0%, var(--wood) 100%);
+    transform:scaleX(0); transform-origin:center; opacity:.9;
+    transition:transform .3s ease;
+  }
+  .role-card:hover::after{ transform:scaleX(1); }
+  .role-card::before{
+    content:""; position:absolute; inset:0; border-radius:inherit; z-index:-1;
+    background:radial-gradient(120% 120% at 50% -10%, var(--gold-soft) 0%, transparent 60%);
+    opacity:0; transition:opacity .3s ease; pointer-events:none;
+  }
+  .role-card:hover{ transform:translateY(-6px); box-shadow:var(--shadow-lg); border-color:var(--gold-soft-2); }
+  .role-card:hover::before{ opacity:1; }
+  .role-card:active{ transform:translateY(-2px) scale(0.98); }
+  .role-card.stamped{ animation:stamp .45s ease; }
+  @keyframes stamp{
+    0%{ transform:scale(1); box-shadow:var(--shadow-sm); }
+    40%{ transform:scale(0.96); }
+    70%{ transform:scale(1.03); box-shadow:0 0 0 9px var(--gold-soft), var(--shadow-md); }
+    100%{ transform:scale(1); box-shadow:var(--shadow-sm); }
+  }
+  .role-icon{
+    position:relative;
+    width:62px; height:62px; border-radius:18px; margin:0 auto 18px;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg, var(--gold) 0%, var(--gold-2) 100%);
+    color:var(--on-accent);
+    box-shadow:0 8px 18px rgba(200,13,13,0.28);
+  }
+  .role-icon::after{
+    content:""; position:absolute; inset:-8px; border-radius:24px;
+    border:1.5px dashed var(--gold-soft-2); opacity:0;
+  }
+  .role-card:hover .role-icon::after{ opacity:1; animation:orbitSpin 3.2s linear infinite; }
+  @keyframes orbitSpin{ from{ transform:rotate(0deg); } to{ transform:rotate(360deg); } }
+  .role-icon svg{ width:27px; height:27px; }
+  .role-card h2{
+    font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700;
+    margin:0 0 8px; color:var(--ink);
+  }
+  [dir="rtl"] .role-card h2{ font-family:'Cairo',sans-serif; font-weight:700; }
+  .role-card p{ font-size:13px; color:var(--muted); margin:0; line-height:1.6; }
+
+  .hub-grid .role-card{ padding:26px 18px 22px; }
+  .hub-grid .role-icon{ width:50px; height:50px; border-radius:15px; }
+  .hub-grid .role-icon svg{ width:22px; height:22px; }
+  .hub-grid .role-card h2{ font-size:18px; }
+
+  .role-card.danger .role-icon{ background:linear-gradient(135deg, var(--error) 0%, #FF9B9B 100%); color:var(--on-accent); box-shadow:0 8px 18px rgba(225,75,75,0.28); }
+  .role-card.danger .role-icon::after{ border-color:var(--error-soft); }
+  .role-card.danger::after{ background:linear-gradient(90deg, var(--error) 0%, #FF9B9B 100%); }
+  .role-card.danger:hover{ border-color:var(--error); }
+
+  .hub-actions{ display:flex; gap:14px; margin-top:26px; align-items:center; flex-wrap:wrap; justify-content:center; }
+
+  .back-top-row{ width:100%; max-width:920px; margin:0 0 8px; }
+  .back-top-btn{
+    display:inline-flex; align-items:center; gap:6px;
+    height:38px; padding:0 14px; border-radius:10px;
+    background:var(--card); border:1px solid var(--line); color:var(--ink);
+    font-family:inherit; font-size:12.5px; font-weight:700;
+    cursor:pointer; box-shadow:var(--shadow-sm);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .back-top-btn:hover{ transform:translateY(-1px); box-shadow:var(--shadow-md); }
+  .back-top-btn svg{ width:16px; height:16px; transform:scaleX(-1); }
+  [dir="rtl"] .back-top-btn svg{ transform:none; }
+  .link-btn{
+    background:none; border:none; cursor:pointer; color:var(--muted);
+    font-family:inherit; font-size:12.5px; font-weight:700; text-decoration:underline;
+    text-underline-offset:3px; padding:4px;
+  }
+  .link-btn:hover{ color:var(--gold); }
+
+  .footer{
+    margin-top:40px; font-size:11.5px; color:var(--muted);
+    letter-spacing:0.04em; text-align:center; width:100%;
+  }
+
+  #hubScreen, #assistantHubScreen{ display:none; width:100%; }
+  #hubScreen .hero, #assistantHubScreen .hero{ margin-bottom:28px; }
+
+  .today-strip{ display:grid; grid-template-columns:repeat(4,1fr); background:var(--card); border:1px solid var(--line); border-radius:16px; margin:0 auto 26px; overflow:hidden; }
+  .today-strip[hidden], .today-item[hidden]{ display:none; }
+  .today-item{ padding:16px 12px; text-align:center; text-decoration:none; color:inherit; border-inline-start:1px solid var(--line); transition:background .2s ease; }
+  .today-item:first-child{ border-inline-start:0; }
+  .today-item:hover{ background:var(--gold-soft); }
+  .today-item b{ display:block; font-size:22px; font-weight:700; color:var(--ink); line-height:1.35; font-variant-numeric:tabular-nums; }
+  .today-item span{ font-size:12.5px; color:var(--muted); }
+  .today-item.on b{ color:#2E7D32; }
+  [data-theme="dark"] .today-item.on b{ color:#6FCF73; }
+
+  .overlay{
+    position:fixed; inset:0; background:rgba(25,17,17,0.5);
+    display:none; align-items:center; justify-content:center; padding:20px;
+    z-index:50; backdrop-filter:blur(2px);
+  }
+  .overlay.open{ display:flex; }
+  .auth-card{
+    width:100%; max-width:340px; background:var(--card); border-radius:18px;
+    padding:30px 26px 26px; box-shadow:var(--shadow-lg); text-align:center;
+    border:1px solid var(--line);
+  }
+  .auth-card .role-icon{ margin-bottom:14px; }
+  .auth-card h3{
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:22px; margin:0 0 6px; color:var(--ink);
+  }
+  [dir="rtl"] .auth-card h3{ font-family:'Cairo',sans-serif; font-weight:700; }
+  .auth-card .hint{ font-size:12.5px; color:var(--muted); margin-bottom:18px; }
+  .field{ text-align:start; margin-bottom:14px; }
+  .field label{ display:block; font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:6px; }
+  .field input{
+    width:100%; height:44px; border-radius:10px; border:1px solid var(--line);
+    background:var(--paper); color:var(--ink); font-size:14px; padding:0 14px;
+    font-family:inherit; outline:none;
+  }
+  .field input:focus{ border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-soft); }
+  .msg-text{
+    font-size:12px; border-radius:8px; padding:8px 10px; margin-bottom:12px; display:none;
+  }
+  .msg-text.show{ display:block; }
+  .msg-text.error{ color:var(--error); background:var(--error-soft); }
+  .msg-text.success{ color:var(--success); background:var(--success-soft); }
+  .btn-row{ display:flex; gap:10px; }
+  .btn{
+    flex:1; height:44px; border-radius:10px; border:none; cursor:pointer;
+    font-family:inherit; font-size:13.5px; font-weight:700;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg, var(--gold-2) 0%, var(--gold) 100%);
+    color:var(--on-accent); box-shadow:0 6px 16px rgba(28,14,14,0.24);
+  }
+  .btn-primary:hover{ filter:brightness(1.05); }
+  .btn-primary:disabled{ opacity:0.7; cursor:default; }
+  .btn-ghost{ background:transparent; color:var(--muted); border:1px solid var(--line); }
+
+  .page-intro{
+    position:fixed; inset:0; z-index:300;
+    background:var(--paper);
+    display:flex; align-items:center; justify-content:center;
+    animation:introFadeOut .85s ease forwards;
+    animation-delay:.55s;
+  }
+  .page-intro-mark{
+    width:min(240px,64vw);
+    aspect-ratio:1000 / 445;
+    background:url("logo.webp") center / contain no-repeat;
+    animation:introPulse 1s ease-in-out infinite;
+  }
+  [data-theme="dark"] .page-intro-mark{ background-image:url("logo-dark.webp"); }
+  @keyframes introPulse{
+    0%,100%{ transform:scale(1); opacity:.82; }
+    50%{ transform:scale(1.1); opacity:1; }
+  }
+  @keyframes introFadeOut{
+    0%{ opacity:1; visibility:visible; }
+    88%{ opacity:0; }
+    100%{ opacity:0; visibility:hidden; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .page-intro{ display:none; }
+  }
+
+  @keyframes fadeInUp{
+    from{ opacity:0; transform:translateY(16px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @keyframes fadeInDown{
+    from{ opacity:0; transform:translateY(-10px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @keyframes screenIn{
+    from{ opacity:0; transform:translateY(14px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @keyframes screenOut{
+    from{ opacity:1; transform:translateY(0); }
+    to{ opacity:0; transform:translateY(-10px); }
+  }
+
+  .hero .brand-mark{ opacity:0; animation:fadeInDown .6s ease .05s both; }
+  .hero .eyebrow{ opacity:0; animation:fadeInUp .5s ease .15s both; }
+  .hero h1{ opacity:0; animation:fadeInUp .55s ease .22s both; }
+  .hero .subtitle{ opacity:0; animation:fadeInUp .55s ease .3s both; }
+
+  .topbar{ opacity:0; animation:fadeInDown .5s ease both; }
+
+  #roleScreen, #hubScreen, #assistantHubScreen{ animation:screenIn .45s ease both; }
+  #roleScreen.screen-exit, #hubScreen.screen-exit, #assistantHubScreen.screen-exit{
+    animation:screenOut .2s ease forwards;
+  }
+
+  .role-card{ opacity:0; animation:fadeInUp .5s ease both; will-change:transform; }
+  .roles .role-card:nth-child(1){ animation-delay:.32s; }
+  .roles .role-card:nth-child(2){ animation-delay:.4s; }
+  .roles .role-card:nth-child(3){ animation-delay:.48s; }
+  .hub-grid .role-card:nth-child(1){ animation-delay:.3s; }
+  .hub-grid .role-card:nth-child(2){ animation-delay:.37s; }
+  .hub-grid .role-card:nth-child(3){ animation-delay:.44s; }
+  .hub-grid .role-card:nth-child(4){ animation-delay:.51s; }
+  .hub-grid .role-card:nth-child(5){ animation-delay:.58s; }
+
+  .role-icon{ transition:transform .35s cubic-bezier(.34,1.56,.64,1), background .25s ease, color .25s ease; }
+  .role-card:hover .role-icon{ transform:scale(1.1) rotate(-6deg); }
+  .role-card:active .role-icon{ transform:scale(0.95) rotate(0deg); }
+  .role-card.danger:hover .role-icon{ transform:scale(1.1) rotate(6deg); }
+  .role-card h2, .role-card p{ transition:color .2s ease; }
+
+  .icon-toggle-btn, .back-top-btn{ transition:transform .18s ease, box-shadow .18s ease, background .2s ease; }
+  .icon-toggle-btn:active, .back-top-btn:active{ transform:translateY(0) scale(.94); }
+  .link-btn{ transition:color .2s ease, transform .15s ease; display:inline-block; }
+  .link-btn:active{ transform:scale(.96); }
+  .btn{ transition:transform .16s ease, filter .2s ease, box-shadow .2s ease; }
+  .btn:active{ transform:scale(.97); }
+  .btn-primary:not(:disabled):hover{ box-shadow:0 8px 20px rgba(28,14,14,0.3); transform:translateY(-1px); }
+  .btn-ghost:hover{ border-color:var(--gold); color:var(--gold); }
+
+  .overlay{
+    display:flex; opacity:0; visibility:hidden; pointer-events:none;
+    transition:opacity .25s ease, visibility .25s ease;
+  }
+  .overlay.open{ opacity:1; visibility:visible; pointer-events:auto; }
+  .auth-card{
+    transform:scale(.9) translateY(14px);
+    transition:transform .32s cubic-bezier(.34,1.56,.64,1);
+  }
+  .overlay.open .auth-card{ transform:scale(1) translateY(0); }
+
+  .msg-text.show{ animation:fadeInUp .3s ease both; }
+
+  .field input{ transition:border-color .2s ease, box-shadow .2s ease, transform .15s ease; }
+  .field input:focus{ transform:translateY(-1px); }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ animation-duration:.001ms !important; animation-delay:0s !important; transition-duration:.001ms !important; }
+  }
+</style>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#C80D0D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tensor">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="stylesheet" href="milex-theme.css">
+<script src="milex-motion.js" defer></script>
+<link rel="stylesheet" href="milex-mobile.css">
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar-left"></div>
+  </div>
+
+  
+  <div id="roleScreen">
+    <div class="hero">
+      <div class="brand-mark">
+        </div>
+      <h1 data-i18n="title">أهلاً بيك، مين حضرتك؟</h1>
+      <p class="subtitle" data-i18n="subtitle">اختر دورك للمتابعة إلى الصفحة المناسبة لك</p>
+    </div>
+
+    <div class="roles">
+      <div class="role-card" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click()}" onclick="selectRole('teacher', this)">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3L1 8l11 5 9-4.09V17h2V8L12 3z" fill="currentColor"/>
+            <path d="M5 10.18V14c0 1.86 3.13 4 7 4s7-2.14 7-4v-3.82l-7 3.18-7-3.18z" fill="currentColor"/>
+          </svg>
+        </div>
+        <h2 data-i18n="teacherTitle">المدرس</h2>
+        <p data-i18n="teacherDesc">دخول كامل للوحة التحكم والإدارة</p>
+      </div>
+
+      <div class="role-card" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click()}" onclick="selectRole('Parent Portal', this)">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 19V9.5L12 4L20 9.5V19" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9 19V13H15V19" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2 data-i18n="Parent PortalTitle">ولي الأمر</h2>
+        <p data-i18n="Parent PortalDesc">تابع تقرير ابنك: الحضور والدرجات والمدفوعات</p>
+      </div>
+
+      <div class="role-card" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click()}" onclick="selectRole('assistant', this)">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="3" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 data-i18n="assistantTitle">المساعد</h2>
+        <p data-i18n="assistantDesc">تسجيل حضور الطلاب عن طريق المسح</p>
+      </div>
+    </div>
+
+    <div class="footer">Powered by <a href="https://wa.me/201281482393" target="_blank" rel="noopener noreferrer" style="color:inherit;">KHODEIR</a></div>
+  </div>
+
+  
+  <div id="hubScreen">
+    <div class="back-top-row">
+      <button class="back-top-btn" onclick="showRoleScreen()">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span data-i18n="backLink">رجوع</span>
+      </button>
+    </div>
+    <div class="hero">
+      <div class="brand-mark">
+        </div>
+      <div class="eyebrow" data-i18n="hubEyebrow">المدرس</div>
+      <h1 data-i18n="hubTitle">إيه اللي عايز تعمله؟</h1>
+      <p class="subtitle" data-i18n="hubSubtitle">اختر الأداة اللي محتاجها دلوقتي</p>
+    </div>
+
+    <div class="today-strip" id="todayStrip" hidden>
+      <a href="dashboard.html" class="today-item"><b id="tdStudents">–</b><span data-i18n="tdStudents">إجمالي الطلاب</span></a>
+      <a href="scanner.html" class="today-item"><b id="tdPresent">–</b><span data-i18n="tdPresent">حضروا النهارده</span></a>
+      <a href="receipts.html" class="today-item"><b id="tdMoney">–</b><span data-i18n="tdMoney">تحصيل النهارده</span></a>
+      <a href="scanner.html" class="today-item" id="tdLiveItem"><b id="tdLive">–</b><span data-i18n="tdLive">جلسة الحضور</span></a>
+    </div>
+
+
+        <section class="hub-section" data-section="secAdmin">
+      <div class="hub-section-head">
+        <span class="hub-section-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg></span>
+        <div><h3 data-i18n="secAdmin">قسم الإدارة</h3><p data-i18n="secAdminDesc">لوحة التحكم والمتابعة والصلاحيات</p></div>
+      </div>
+      <div class="hub-grid">
+<a class="role-card" href="dashboard.html">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 20V10M11 20V4M18 20v-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 data-i18n="hubDash">لوحة التحكم</h2>
+        <p data-i18n="hubDashDesc">نظرة حية على المركز</p>
+      </a>
+<a class="role-card" href="audit_log.html">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M9 8h6M9 12h6M9 16h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 data-i18n="hubAudit">سجل العمليات</h2>
+        <p data-i18n="hubAuditDesc">مين عدّل أو حذف إيه ومتى</p>
+      </a>
+<a class="role-card" href="backup.html">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>
+        </div>
+        <h2 data-i18n="hubBackup">نسخة احتياطية</h2>
+        <p data-i18n="hubBackupDesc">تصدير كل البيانات في Excel بضغطة</p>
+      </a>
+<a class="role-card" href="staff.html">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.2"/><path d="M16.5 14.2c2.6 0 4.5 1.6 4.5 4"/></svg>
+        </div>
+        <h2 data-i18n="hubStaff">المساعدين</h2>
+        <p data-i18n="hubStaffDesc">أنشئ حسابات وحدد صلاحيات كل مساعد</p>
+      </a>
+<a class="role-card" href="settings.html">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </div>
+        <h2 data-i18n="hubSettings">الإعدادات</h2>
+        <p data-i18n="hubSettingsDesc">اللغة والدارك مود ورسائل الواتساب</p>
+      </a>
+      </div>
+    </section>
+
+    <section class="hub-section" data-section="secStudents">
+      <div class="hub-section-head">
+        <span class="hub-section-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.2"/><path d="M16.5 14.2c2.6 0 4.5 1.6 4.5 4"/></svg></span>
+        <div><h3 data-i18n="secStudents">شئون الطلاب</h3><p data-i18n="secStudentsDesc">تسجيل وبحث وتعديل ومتابعة الطلاب</p></div>
+      </div>
+      <div class="hub-grid">
+<a class="role-card" href="student_registration.html">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="10" cy="8" r="3.3" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M4 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M18 8v5M15.5 10.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 data-i18n="hubRegister">تسجيل طالب</h2>
+        <p data-i18n="hubRegisterDesc">ضيف طالب جديد</p>
+      </a>
+<a class="role-card" href="student_serch.html">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M20 20l-4.7-4.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 data-i18n="hubSearch">بحث الطلاب</h2>
+        <p data-i18n="hubSearchDesc">دوّر على أي طالب</p>
+      </a>
+<a class="role-card" href="student_edit.html">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 20h4L19 9l-4-4L4 16v4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 data-i18n="hubEdit">تعديل طالب</h2>
+        <p data-i18n="hubEditDesc">عدّل بيانات أو مجموعة أي طالب</p>
+      </a>
+<a class="role-card" href="student_notes.html">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v12l-5 5H5V4z"/><path d="M14 21v-5h5M8 9h8M8 13h4"/></svg>
+        </div>
+        <h2 data-i18n="hubNotes">ملاحظات الطلاب</h2>
+        <p data-i18n="hubNotesDesc">سلوك ومستوى — بتظهر ليك بس</p>
+      </a>
+<a class="role-card danger" href="student_delete.html">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 7h16M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7M18.5 7l-.8 12.4A2 2 0 0 1 15.7 21H8.3a2 2 0 0 1-2-1.6L5.5 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10 11v6M14 11v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 data-i18n="hubDelete">حذف طالب</h2>
+        <p data-i18n="hubDeleteDesc">إزالة بيانات طالب نهائيًا</p>
+      </a>
+      </div>
+    </section>
+
+    <section class="hub-section" data-section="secSchedule">
+      <div class="hub-section-head">
+        <span class="hub-section-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
+        <div><h3 data-i18n="secSchedule">الحضور والمواعيد</h3><p data-i18n="secScheduleDesc">الماسح والمجاميع وجدول الحصص</p></div>
+      </div>
+      <div class="hub-grid">
+<a class="role-card" href="scanner.html">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="3" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 data-i18n="hubScanner">ماسح الحضور</h2>
+        <p data-i18n="hubScannerDesc">سجّل حضور طالب</p>
+      </a>
+<a class="role-card" href="manage_groups.html">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3.5" y="5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M3.5 10h17M8 3v4M16 3v4M8 14h3M13 14h3M8 17h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 data-i18n="hubGroups">المجاميع والمواعيد</h2>
+        <p data-i18n="hubGroupsDesc">عدّل أيام وأوقات المجاميع</p>
+      </a>
+<a class="role-card" href="schedule.html">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="2.2"/></svg>
+        </div>
+        <h2 data-i18n="hubSchedule">جدول الحصص</h2>
+        <p data-i18n="hubScheduleDesc">أيام ومواعيد المجموعات وتنبيه التعارض</p>
+      </a>
+      </div>
+    </section>
+
+    <section class="hub-section" data-section="secExams">
+      <div class="hub-section-head">
+        <span class="hub-section-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+        <div><h3 data-i18n="secExams">الامتحانات والنتائج</h3><p data-i18n="secExamsDesc">الامتحانات والتقارير ولوحة الشرف</p></div>
+      </div>
+      <div class="hub-grid">
+<a class="role-card" href="manage_exams.html">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 data-i18n="hubExams">إدارة الامتحانات</h2>
+        <p data-i18n="hubExamsDesc">أضف امتحانات ودرجات</p>
+      </a>
+<a class="role-card" href="exam_builder.html">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M8 8.5l1.6 1.6L12.5 7M8 15l1.6 1.6L12.5 13.5M14.5 9h2.5M14.5 15.5H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2 data-i18n="hubOnlineExams">الامتحانات الأونلاين</h2>
+        <p data-i18n="hubOnlineExamsDesc">اعمل امتحان وابعت اللينك للطلبة</p>
+      </a>
+<a class="role-card" href="student_report.html" data-perm="reports">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 17v-3M12 17V9M15 17v-5"/></svg>
+        </div>
+        <h2 data-i18n="hubReport">التقرير الشهري</h2>
+        <p data-i18n="hubReportDesc">حضور ودرجات ومدفوعات في ورقة واحدة</p>
+      </a>
+<a class="role-card" href="honor.html" data-perm="reports">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a2 2 0 0 0 2 4M16 6h3a2 2 0 0 1-2 4M12 13v4M9 20h6"/></svg>
+        </div>
+        <h2 data-i18n="hubHonor">لوحة الشرف</h2>
+        <p data-i18n="hubHonorDesc">أوائل الشهر لكل صف ومجموعة</p>
+      </a>
+      </div>
+    </section>
+
+    <section class="hub-section" data-section="secMoney">
+      <div class="hub-section-head">
+        <span class="hub-section-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></svg></span>
+        <div><h3 data-i18n="secMoney">المالية</h3><p data-i18n="secMoneyDesc">الإيصالات والمدفوعات</p></div>
+      </div>
+      <div class="hub-grid">
+<a class="role-card" href="receipts.html" data-perm="payments">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></svg>
+        </div>
+        <h2 data-i18n="hubReceipts">الإيصالات</h2>
+        <p data-i18n="hubReceiptsDesc">إيصال PDF أو رسالة لكل دفعة</p>
+      </a>
+</div>
+    </section>
+
+<div class="hub-actions">
+      <button class="link-btn" onclick="openChangePasswordOverlay()" data-i18n="changePasswordLink">تغيير كلمة المرور</button>
+      <button class="link-btn" data-install onclick="MILEX_INSTALL.start('teacher')" data-i18n="installLink">⬇ تثبيت البرنامج</button>
+      <button class="link-btn" onclick="logoutTeacher()" data-i18n="logoutLink">تسجيل خروج</button>
+    </div>
+
+    <div class="footer">Powered by <a href="https://wa.me/201281482393" target="_blank" rel="noopener noreferrer" style="color:inherit;">KHODEIR</a></div>
+  </div>
+
+  
+  <div id="assistantHubScreen">
+    <div class="back-top-row">
+      <button class="back-top-btn" onclick="showRoleScreen()">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span data-i18n="backLink">رجوع</span>
+      </button>
+    </div>
+    <div class="hero">
+      <div class="brand-mark">
+        </div>
+      <div class="eyebrow" data-i18n="assistantHubEyebrow">المساعد</div>
+      <h1 data-i18n="hubTitle">إيه اللي عايز تعمله؟</h1>
+      <p class="subtitle" data-i18n="hubSubtitle">اختر الأداة اللي محتاجها دلوقتي</p>
+    </div>
+
+        <section class="hub-section" data-section="secAdmin">
+      <div class="hub-section-head">
+        <span class="hub-section-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg></span>
+        <div><h3 data-i18n="secAdmin">قسم الإدارة</h3><p data-i18n="secAdminDesc">لوحة التحكم والمتابعة والصلاحيات</p></div>
+      </div>
+      <div class="hub-grid">
+<a class="role-card" href="dashboard.html" data-perm="dashboard">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M11 20V4M18 20v-7"/></svg>
+        </div>
+        <h2 data-i18n="hubDash">لوحة المتابعة</h2>
+        <p data-i18n="hubDashDesc">الإحصائيات والتحليلات</p>
+      </a>
+      </div>
+    </section>
+
+    <section class="hub-section" data-section="secStudents">
+      <div class="hub-section-head">
+        <span class="hub-section-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.2"/><path d="M16.5 14.2c2.6 0 4.5 1.6 4.5 4"/></svg></span>
+        <div><h3 data-i18n="secStudents">شئون الطلاب</h3><p data-i18n="secStudentsDesc">تسجيل وبحث وتعديل ومتابعة الطلاب</p></div>
+      </div>
+      <div class="hub-grid">
+<a class="role-card" href="student_registration.html" data-perm="register">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="10" cy="8" r="3.3" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M4 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M18 8v5M15.5 10.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 data-i18n="hubRegister">تسجيل طالب</h2>
+        <p data-i18n="hubRegisterDesc">ضيف طالب جديد</p>
+      </a>
+<a class="role-card" href="student_serch.html" data-perm="search">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M20 20l-4.7-4.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 data-i18n="hubSearch">بحث الطلاب</h2>
+        <p data-i18n="hubSearchDesc">دوّر على أي طالب</p>
+      </a>
+<a class="role-card" href="student_edit.html" data-perm="edit">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 20h4L19 9l-4-4L4 16v4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 data-i18n="hubEdit">تعديل طالب</h2>
+        <p data-i18n="hubEditDesc">عدّل بيانات أو مجموعة أي طالب</p>
+      </a>
+<a class="role-card danger" href="student_delete.html" data-perm="delete">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 7h16M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7M18.5 7l-.8 12.4A2 2 0 0 1 15.7 21H8.3a2 2 0 0 1-2-1.6L5.5 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10 11v6M14 11v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 data-i18n="hubDelete">حذف طالب</h2>
+        <p data-i18n="hubDeleteDesc">إزالة بيانات طالب نهائيًا</p>
+      </a>
+      </div>
+    </section>
+
+    <section class="hub-section" data-section="secSchedule">
+      <div class="hub-section-head">
+        <span class="hub-section-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
+        <div><h3 data-i18n="secSchedule">الحضور والمواعيد</h3><p data-i18n="secScheduleDesc">الماسح والمجاميع وجدول الحصص</p></div>
+      </div>
+      <div class="hub-grid">
+<a class="role-card" href="scanner.html" data-perm="attendance|payments">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="3" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 data-i18n="hubScanner">ماسح الحضور</h2>
+        <p data-i18n="hubScannerDesc">سجّل حضور طالب</p>
+      </a>
+<a class="role-card" href="manage_groups.html" data-perm="groups">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3.5" y="5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M3.5 10h17M8 3v4M16 3v4M8 14h3M13 14h3M8 17h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 data-i18n="hubGroups">المجاميع والمواعيد</h2>
+        <p data-i18n="hubGroupsDesc">عدّل أيام وأوقات المجاميع</p>
+      </a>
+<a class="role-card" href="schedule.html">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="2.2"/></svg>
+        </div>
+        <h2 data-i18n="hubSchedule">جدول الحصص</h2>
+        <p data-i18n="hubScheduleDesc">أيام ومواعيد المجموعات وتنبيه التعارض</p>
+      </a>
+      </div>
+    </section>
+
+    <section class="hub-section" data-section="secExams">
+      <div class="hub-section-head">
+        <span class="hub-section-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+        <div><h3 data-i18n="secExams">الامتحانات والنتائج</h3><p data-i18n="secExamsDesc">الامتحانات والتقارير ولوحة الشرف</p></div>
+      </div>
+      <div class="hub-grid">
+<a class="role-card" href="manage_exams.html" data-perm="exams">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 data-i18n="hubExams">إدارة الامتحانات</h2>
+        <p data-i18n="hubExamsDesc">أضف امتحانات ودرجات</p>
+      </a>
+<a class="role-card" href="exam_builder.html" data-perm="online_exams">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M8 8.5l1.6 1.6L12.5 7M8 15l1.6 1.6L12.5 13.5M14.5 9h2.5M14.5 15.5H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2 data-i18n="hubOnlineExams">الامتحانات الأونلاين</h2>
+        <p data-i18n="hubOnlineExamsDesc">اعمل امتحان وابعت اللينك للطلبة</p>
+      </a>
+<a class="role-card" href="student_report.html" data-perm="reports">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 17v-3M12 17V9M15 17v-5"/></svg>
+        </div>
+        <h2 data-i18n="hubReport">التقرير الشهري</h2>
+        <p data-i18n="hubReportDesc">حضور ودرجات ومدفوعات في ورقة واحدة</p>
+      </a>
+<a class="role-card" href="honor.html" data-perm="reports">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a2 2 0 0 0 2 4M16 6h3a2 2 0 0 1-2 4M12 13v4M9 20h6"/></svg>
+        </div>
+        <h2 data-i18n="hubHonor">لوحة الشرف</h2>
+        <p data-i18n="hubHonorDesc">أوائل الشهر لكل صف ومجموعة</p>
+      </a>
+      </div>
+    </section>
+
+    <section class="hub-section" data-section="secMoney">
+      <div class="hub-section-head">
+        <span class="hub-section-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></svg></span>
+        <div><h3 data-i18n="secMoney">المالية</h3><p data-i18n="secMoneyDesc">الإيصالات والمدفوعات</p></div>
+      </div>
+      <div class="hub-grid">
+<a class="role-card" href="receipts.html" data-perm="payments">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></svg>
+        </div>
+        <h2 data-i18n="hubReceipts">الإيصالات</h2>
+        <p data-i18n="hubReceiptsDesc">إيصال PDF أو رسالة لكل دفعة</p>
+      </a>
+</div>
+    </section>
+
+<div class="hub-actions">
+      <button class="link-btn" data-install onclick="MILEX_INSTALL.start('assistant')" data-i18n="installLink">⬇ تثبيت البرنامج</button>
+      <button class="link-btn" onclick="logoutAssistant()" data-i18n="logoutLink">تسجيل خروج</button>
+    </div>
+
+    <div class="footer">Powered by <a href="https://wa.me/201281482393" target="_blank" rel="noopener noreferrer" style="color:inherit;">KHODEIR</a></div>
+  </div>
+
+  
+  <div class="overlay" id="teacherOverlay">
+    <div class="auth-card">
+      <div class="role-icon" style="margin-inline:auto;">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 3L1 8l11 5 9-4.09V17h2V8L12 3z" fill="currentColor"/>
+          <path d="M5 10.18V14c0 1.86 3.13 4 7 4s7-2.14 7-4v-3.82l-7 3.18-7-3.18z" fill="currentColor"/>
+        </svg>
+      </div>
+      <h3 data-i18n="teacherAuthTitle">دخول المدرس</h3>
+      <div class="hint" data-i18n="teacherAuthHint">من فضلك أدخل كلمة المرور للمتابعة</div>
+      <div class="field">
+        <label for="teacherEmail" data-i18n="emailLabel">الإيميل</label>
+        <input type="email" id="teacherEmail" autocomplete="username" onkeydown="if(event.key==='Enter') submitTeacherPassword()">
+      </div>
+      <div class="field">
+        <label for="teacherPassword" data-i18n="passwordLabel">كلمة المرور</label>
+        <input type="password" id="teacherPassword" autocomplete="current-password" onkeydown="if(event.key==='Enter') submitTeacherPassword()">
+      </div>
+      <div class="msg-text error" id="teacherError" data-i18n="wrongPassword">كلمة المرور غير صحيحة</div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="closeTeacherOverlay()" data-i18n="cancel">إلغاء</button>
+        <button class="btn btn-primary" id="teacherSubmitBtn" onclick="submitTeacherPassword()" data-i18n="enter">دخول</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="overlay" id="assistantOverlay">
+    <div class="auth-card">
+      <div class="role-icon" style="margin-inline:auto;">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="3" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h3 data-i18n="assistantAuthTitle">دخول المساعد</h3>
+      <div class="hint" data-i18n="assistantAuthHint">أدخل كلمة المرور للمتابعة</div>
+      <div class="field">
+        <label for="assistantEmail" data-i18n="emailLabel">الإيميل</label>
+        <input type="email" id="assistantEmail" autocomplete="username" onkeydown="if(event.key==='Enter') submitAssistantLogin()">
+      </div>
+      <div class="field">
+        <label for="assistantPassword" data-i18n="passwordLabel">كلمة المرور</label>
+        <input type="password" id="assistantPassword" autocomplete="current-password" onkeydown="if(event.key==='Enter') submitAssistantLogin()">
+      </div>
+      <div class="msg-text error" id="assistantError"></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="closeAssistantOverlay()" data-i18n="cancel">إلغاء</button>
+        <button class="btn btn-primary" id="assistantSubmitBtn" onclick="submitAssistantLogin()" data-i18n="enter">دخول</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="overlay" id="changePasswordOverlay">
+    <div class="auth-card">
+      <h3 data-i18n="changePasswordTitle">تغيير كلمة المرور</h3>
+      <div class="hint" data-i18n="changePasswordHint">هتتغيّر لحسابك على كل الأجهزة</div>
+      <div class="field">
+        <label for="currentPassword" data-i18n="currentPasswordLabel">كلمة المرور الحالية</label>
+        <input type="password" id="currentPassword" autocomplete="current-password">
+      </div>
+      <div class="field">
+        <label for="newPassword" data-i18n="newPasswordLabel">كلمة المرور الجديدة</label>
+        <input type="password" id="newPassword" autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label for="confirmPassword" data-i18n="confirmPasswordLabel">تأكيد كلمة المرور</label>
+        <input type="password" id="confirmPassword" autocomplete="new-password" onkeydown="if(event.key==='Enter') submitChangePassword()">
+      </div>
+      <div class="msg-text error" id="changePasswordError"></div>
+      <div class="msg-text success" id="changePasswordSuccess" data-i18n="passwordChanged">تم تغيير كلمة المرور بنجاح</div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="closeChangePasswordOverlay()" data-i18n="cancel">إلغاء</button>
+        <button class="btn btn-primary" onclick="submitChangePassword()" data-i18n="save">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+<script src="vendor/supabase.js"></script>
+<script src="milex-common.js"></script>
+<script src="milex-install.js"></script>
+<script>
+
+  const MILEX_SESSION_KEY = 'tn.milexTeacherSession';
+  const MILEX_SESSION_DURATION_MS = 4 * 60 * 60 * 1000;
+
+  function milexStartSession(){
+    try{ const value = JSON.stringify({ exp: Date.now() + MILEX_SESSION_DURATION_MS }); sessionStorage.setItem(MILEX_SESSION_KEY, value); localStorage.removeItem(MILEX_SESSION_KEY); }catch(e){}
+  }
+  function milexClearSession(){
+    try{ sessionStorage.removeItem(MILEX_SESSION_KEY); localStorage.removeItem(MILEX_SESSION_KEY); }catch(e){}
+  }
+  function milexIsSessionValid(){
+    try{
+      const raw = sessionStorage.getItem(MILEX_SESSION_KEY);
+      if(!raw) return false;
+      const data = JSON.parse(raw);
+      const valid = !!(data && data.exp && Date.now() < data.exp);
+      if(!valid){ sessionStorage.removeItem(MILEX_SESSION_KEY); localStorage.removeItem(MILEX_SESSION_KEY); }
+      return valid;
+    }catch(e){ return false; }
+  }
+
+  const MILEX_ASSISTANT_SESSION_KEY = 'tn.milexAssistantSession';
+  const MILEX_ASSISTANT_SESSION_MS = 30 * 24 * 60 * 60 * 1000;
+  function milexStartAssistantSession(){
+    try{ sessionStorage.setItem(MILEX_ASSISTANT_SESSION_KEY, JSON.stringify({ exp: Date.now() + MILEX_ASSISTANT_SESSION_MS })); localStorage.removeItem(MILEX_ASSISTANT_SESSION_KEY); localStorage.removeItem('tn.mgAssistantOk'); }catch(e){}
+  }
+  function milexClearAssistantSession(){
+    try{ sessionStorage.removeItem(MILEX_ASSISTANT_SESSION_KEY); localStorage.removeItem(MILEX_ASSISTANT_SESSION_KEY); localStorage.removeItem('tn.mgAssistantOk'); }catch(e){}
+  }
+  function milexIsAssistantSessionValid(){
+    try{
+      const raw = sessionStorage.getItem(MILEX_ASSISTANT_SESSION_KEY);
+      if(!raw) return false;
+      const d = JSON.parse(raw);
+      const ok = !!(d && d.exp && Date.now() < d.exp);
+      if(!ok) milexClearAssistantSession();
+      return ok;
+    }catch(e){ return false; }
+  }
+
+  // باسوردات النسخ القديمة كانت محفوظة على الجهاز — الدخول دلوقتي عن طريق السيرفر بس
+  try{ ['mgTeacherPassword','mgTeacherPasswordHash','mgAssistantPasswordHash','milexTeacherLoginAttempts','milexAssistantLoginAttempts'].forEach(k => localStorage.removeItem(k)); }catch(e){}
+
+  const SUPABASE_URL = "https://qrrytjsygvmxhywvzcnd.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFycnl0anN5Z3ZteGh5d3Z6Y25kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyNzY4MzYsImV4cCI6MjExMzg1MjgzNn0.TVU2puFylFzFm4i3wjY1x9P5wQJkbg15SOYZOAzfqKQ";
+  const supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const translations = {
+    ar:{
+      pageTitle:"بوابة الدخول | Tensor",
+      title:"أهلاً بيك، مين حضرتك؟",
+      subtitle:"اختر دورك للمتابعة إلى الصفحة المناسبة لك",
+      teacherTitle:"المدرس", teacherDesc:"دخول كامل للوحة التحكم والإدارة",
+      hubSettings:"الإعدادات", hubSettingsDesc:"اللغة والدارك مود ورسائل الواتساب",
+"Parent PortalTitle":"ولي الأمر", "Parent PortalDesc":"تابع تقرير ابنك: الحضور والدرجات والمدفوعات",
+      assistantTitle:"المساعد", assistantDesc:"الحضور والطلاب والامتحانات والمجاميع",
+      footer:"KHODEIR",
+      teacherAuthTitle:"دخول المدرس", teacherAuthHint:"اكتب الإيميل وكلمة المرور",
+      passwordLabel:"كلمة المرور", wrongPassword:"كلمة المرور غير صحيحة",
+      tooManyAttempts:"محاولات كتير غلط. حاول تاني بعد", minutesShort:"دقيقة",
+      cancel:"إلغاء", enter:"دخول",
+      tdStudents:"إجمالي الطلاب", tdPresent:"حضروا النهارده", tdMoney:"تحصيل النهارده", tdLive:"جلسة الحضور", tdOn:"شغالة", tdOff:"مقفولة",
+      hubEyebrow:"المدرس", hubTitle:"إيه اللي عايز تعمله؟", hubSubtitle:"اختر الأداة اللي محتاجها دلوقتي",
+      hubDash:"لوحة التحكم", hubDashDesc:"نظرة حية على المركز",
+      hubSearch:"بحث الطلاب", hubSearchDesc:"دوّر على أي طالب",
+      hubEdit:"تعديل طالب", hubEditDesc:"عدّل بيانات أو مجموعة أي طالب",
+      hubExams:"إدارة الامتحانات", hubExamsDesc:"أضف امتحانات ودرجات",
+      hubOnlineExams:"الامتحانات الأونلاين", hubOnlineExamsDesc:"اعمل امتحان وابعت اللينك للطلبة",
+      hubGroups:"المجاميع والمواعيد", hubGroupsDesc:"عدّل أيام وأوقات المجاميع",
+      hubRegister:"تسجيل طالب", hubRegisterDesc:"ضيف طالب جديد",
+      hubScanner:"ماسح الحضور", hubScannerDesc:"سجّل حضور طالب",
+      hubDelete:"حذف طالب", hubDeleteDesc:"إزالة بيانات طالب نهائيًا",
+      secAdmin:"قسم الإدارة", secAdminDesc:"لوحة التحكم والمتابعة والصلاحيات", secStudents:"شئون الطلاب", secStudentsDesc:"تسجيل وبحث وتعديل ومتابعة الطلاب", secSchedule:"الحضور والمواعيد", secScheduleDesc:"الماسح والمجاميع وجدول الحصص", secExams:"الامتحانات والنتائج", secExamsDesc:"الامتحانات والتقارير ولوحة الشرف", secMoney:"المالية", secMoneyDesc:"الإيصالات والمدفوعات",
+      changePasswordLink:"تغيير كلمة المرور", logoutLink:"تسجيل خروج",
+      assistantHubEyebrow:"المساعد", backLink:"رجوع",
+      changePasswordTitle:"تغيير كلمة المرور", changePasswordHint:"هتتغيّر لحسابك على كل الأجهزة",
+      currentPasswordLabel:"كلمة المرور الحالية", newPasswordLabel:"كلمة المرور الجديدة",
+      confirmPasswordLabel:"تأكيد كلمة المرور", passwordChanged:"تم تغيير كلمة المرور بنجاح",
+      save:"حفظ",
+      errCurrentWrong:"كلمة المرور الحالية غير صحيحة",
+      errMismatch:"كلمة المرور الجديدة وتأكيدها مش متطابقين",
+      errTooShort:"لازم تكون كلمة المرور 8 حروف/أرقام على الأقل",
+      assistantAuthTitle:"دخول المساعد",
+      assistantAuthHint:"اكتب الإيميل وكلمة المرور",
+      emailLabel:"الإيميل",
+      wrongCredentials:"الإيميل أو كلمة المرور غير صحيحة",
+      signingIn:"جاري الدخول...",
+      hubAudit:"سجل العمليات", hubAuditDesc:"مين عدّل أو حذف إيه ومتى", installLink:"⬇ تثبيت البرنامج"
+    },
+    en:{
+      pageTitle:"Sign In | Tensor",
+      title:"Welcome — who are you?",
+      subtitle:"Choose your role to continue to the right page",
+      teacherTitle:"Teacher", teacherDesc:"Full access to the dashboard and management",
+      hubSettings:"Settings", hubSettingsDesc:"Language, dark mode & WhatsApp messages",
+"Parent PortalTitle":"Parent Portal", "Parent PortalDesc":"Track your child's attendance, grades and payments",
+      assistantTitle:"Assistant", assistantDesc:"Attendance, students, exams and groups",
+      footer:"KHODEIR",
+      teacherAuthTitle:"Teacher sign in", teacherAuthHint:"Enter your email and password",
+      passwordLabel:"Password", wrongPassword:"Incorrect password",
+      tooManyAttempts:"Too many attempts. Try again in", minutesShort:"min",
+      cancel:"Cancel", enter:"Enter",
+      tdStudents:"Total students", tdPresent:"Present today", tdMoney:"Collected today", tdLive:"Attendance session", tdOn:"Live", tdOff:"Closed",
+      hubEyebrow:"Teacher", hubTitle:"What do you need?", hubSubtitle:"Pick the tool you need right now",
+      hubDash:"Dashboard", hubDashDesc:"Live view of the center",
+      hubSearch:"Student Search", hubSearchDesc:"Look up any student",
+      hubEdit:"Edit Student", hubEditDesc:"Change any student's details or group",
+      hubExams:"Manage Exams", hubExamsDesc:"Add exams and grades",
+      hubOnlineExams:"Online Exams", hubOnlineExamsDesc:"Build an exam and share the link",
+      hubGroups:"Groups & Times", hubGroupsDesc:"Edit group days and times",
+      hubRegister:"Register Student", hubRegisterDesc:"Add a new student",
+      hubScanner:"Attendance Scanner", hubScannerDesc:"Check a student in",
+      hubDelete:"Delete Student", hubDeleteDesc:"Permanently remove a student's data",
+      secAdmin:"Administration", secAdminDesc:"Dashboard, audit log, backup and staff", secStudents:"Students", secStudentsDesc:"Register, search, edit and follow up", secSchedule:"Attendance & Schedule", secScheduleDesc:"Scanner, groups and class timetable", secExams:"Exams & Results", secExamsDesc:"Exams, reports and honor board", secMoney:"Payments", secMoneyDesc:"Receipts and payments",
+      changePasswordLink:"Change password", logoutLink:"Log out",
+      assistantHubEyebrow:"Assistant", backLink:"Back",
+      changePasswordTitle:"Change password", changePasswordHint:"Changes your account password on every device",
+      currentPasswordLabel:"Current password", newPasswordLabel:"New password",
+      confirmPasswordLabel:"Confirm password", passwordChanged:"Password changed successfully",
+      save:"Save",
+      errCurrentWrong:"Current password is incorrect",
+      errMismatch:"New password and confirmation don't match",
+      errTooShort:"Password must be at least 8 characters",
+      assistantAuthTitle:"Assistant sign in",
+      assistantAuthHint:"Enter your email and password",
+      emailLabel:"Email",
+      wrongCredentials:"Incorrect email or password",
+      signingIn:"Signing in...",
+      hubAudit:"Audit log", hubAuditDesc:"Who edited or deleted what, and when", hubSchedule:"Schedule", hubScheduleDesc:"Group days & times with clash alerts", hubReceipts:"Receipts", hubReceiptsDesc:"PDF receipt or message per payment", hubReport:"Monthly report", hubReportDesc:"Attendance, grades & payments on one page", hubHonor:"Honor board", hubHonorDesc:"Top students of the month", hubNotes:"Student notes", hubNotesDesc:"Behaviour & level — teacher only", hubBackup:"Backup", hubBackupDesc:"Export all data to Excel in one click", hubStaff:"Assistants", hubStaffDesc:"Create accounts and set permissions", installLink:"⬇ Install app"
+    }
+  };
+
+  let currentLang = 'ar';
+
+  function applyLanguage(lang){
+    currentLang = lang;
+    const dict = translations[lang];
+    document.documentElement.setAttribute('lang', lang);
+    document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    document.querySelectorAll('[data-i18n]').forEach(el=>{
+      const key = el.getAttribute('data-i18n');
+      if(dict[key]) el.textContent = dict[key];
+    });
+  }
+
+  async function selectRole(role, cardEl){
+    cardEl.classList.add('stamped');
+    setTimeout(()=>cardEl.classList.remove('stamped'), 400);
+
+    if(role === 'Parent Portal'){
+      setTimeout(()=>{ window.location.href = 'parent_portal.html'; }, 180);
+      return;
+    }
+
+    if(role === 'assistant'){
+
+      if(milexIsAssistantSessionValid()){
+        setTimeout(showAssistantHub, 180);
+      } else {
+        setTimeout(openAssistantOverlay, 180);
+      }
+      return;
+    }
+
+    if(role === 'teacher'){
+      if(milexIsSessionValid()){
+        setTimeout(showHub, 180);
+        return;
+      }
+      milexClearSession();
+      setTimeout(openTeacherOverlay, 180);
+    }
+  }
+
+  function milexSetActiveRole(role){
+    try{ sessionStorage.setItem('tn.milexActiveRole', role); localStorage.setItem('tn.milexActiveRole', role); }catch(e){}
+  }
+
+  function milexSyncSections(root){
+    (root || document).querySelectorAll('.hub-section').forEach(function(sec){
+      var any = Array.prototype.some.call(sec.querySelectorAll('.role-card'), function(c){ return c.style.display !== 'none'; });
+      sec.hidden = !any;
+    });
+  }
+  function showHub(silent){
+    milexSetActiveRole('teacher');
+    document.getElementById('roleScreen').style.display = 'none';
+    document.getElementById('roleScreen').style.visibility = '';
+    document.getElementById('assistantHubScreen').style.display = 'none';
+    document.getElementById('hubScreen').style.display = 'block';
+    if(window.MILEX_COPILOT) MILEX_COPILOT.refresh({ quiet: silent === true });
+    loadToday(); savePortalUrl();
+  }
+  // أول دخول للمدرس من الموقع المنشور: بيتسجّل عنوان الموقع عشان QR ولي الأمر المطبوع يفتح عليه (وبيتغيّر من الإعدادات)
+  async function savePortalUrl(){
+    if(location.protocol !== 'https:' || location.hostname === 'localhost') return;
+    try{
+      const { data, error } = await supa.from('app_config').select('key').eq('key', 'portal_url').maybeSingle();
+      if(!error && !data) await supa.from('app_config').insert({ key:'portal_url', value:new URL('./', location.href).href });
+    }catch(e){}
+  }
+
+  // أرقام اليوم فوق القايمة: طلبات عدّ خفيفة (من غير تحميل بيانات الطلاب)، وأي رقم مش متاح بيختفي لوحده
+  async function loadToday(){
+    const dict = translations[currentLang], d = new Date(); d.setHours(0,0,0,0);
+    const day = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const show = (id, v) => { const el = document.getElementById(id); el.textContent = v; el.parentElement.hidden = false; document.getElementById('todayStrip').hidden = false; };
+    const hide = id => { document.getElementById(id).parentElement.hidden = true; };
+    const count = async mk => {
+      const rs = await Promise.all(Object.values(MILEX.GRADES).map(g => mk(supa.from(g.att).select('qr_code', { count:'exact', head:true }))));
+      const bad = rs.find(r => r.error); if(bad) throw bad.error;
+      return rs.reduce((a, r) => a + (r.count || 0), 0);
+    };
+    const n = v => Number(v).toLocaleString('en-US');
+    count(q => q).then(v => show('tdStudents', n(v))).catch(() => hide('tdStudents'));
+    count(q => q.gte('last_attendance_date', day)).then(v => show('tdPresent', n(v))).catch(() => hide('tdPresent'));
+    supa.from('payment_history').select('amount_paid').gte('created_at', d.toISOString()).then(r => {
+      if(r.error) return hide('tdMoney');
+      const sum = r.data.reduce((a, x) => a + (Number(x.amount_paid) || 0), 0);
+      show('tdMoney', currentLang === 'ar' ? `${n(sum)} ج.م` : `EGP ${n(sum)}`);
+    });
+    supa.from('attendance_sessions').select('id').eq('status', 'active').limit(1).then(r => {
+      if(r.error) return hide('tdLive');
+      const on = r.data.length > 0;
+      show('tdLive', on ? dict.tdOn : dict.tdOff); document.getElementById('tdLiveItem').classList.toggle('on', on);
+    });
+  }
+  function showAssistantHub(silent){
+    milexSetActiveRole('assistant');
+    document.getElementById('roleScreen').style.visibility = '';
+    milexClearSession();
+    document.getElementById('roleScreen').style.display = 'none';
+    document.getElementById('hubScreen').style.display = 'none';
+    document.getElementById('assistantHubScreen').style.display = 'block';
+    if(window.MILEX_COPILOT) MILEX_COPILOT.refresh();
+    MILEX.applyPerms(document.getElementById('assistantHubScreen')); milexSyncSections(document.getElementById('assistantHubScreen'));
+    MILEX.syncStaff().then(function(){ MILEX.applyPerms(document.getElementById('assistantHubScreen')); milexSyncSections(document.getElementById('assistantHubScreen')); });
+  }
+  function showRoleScreen(){
+    document.getElementById('hubScreen').style.display = 'none';
+    document.getElementById('assistantHubScreen').style.display = 'none';
+    document.getElementById('roleScreen').style.display = 'block';
+    if(window.MILEX_COPILOT) MILEX_COPILOT.refresh();
+  }
+
+  async function logoutTeacher(){
+    milexClearSession(); MILEX.setStaff(null);
+    try{ await supa.auth.signOut(); }catch(e){}
+    showRoleScreen();
+  }
+
+  async function logoutAssistant(){
+    milexClearAssistantSession(); MILEX.setStaff(null);
+    try{ localStorage.removeItem('tn.mgAssistantOk'); await supa.auth.signOut(); }catch(e){}
+    showRoleScreen();
+  }
+
+  // بيجيب دور المستخدم وصلاحياته من السيرفر (لو ملف SQL لسه ما اتشغّلش → وضع قديم بدون أدوار)
+  async function milexResolveStaff(){
+    const { data, error } = await supa.rpc('staff_me');
+    if(error){
+      if(/Could not find the function|PGRST202|does not exist|42883/i.test((error.message || '') + ' ' + (error.code || ''))) return { legacy:true };
+      throw error;
+    }
+    return data || { exists:false, teachers_exist:false };
+  }
+
+  function openTeacherOverlay(){
+    document.getElementById('teacherOverlay').classList.add('open');
+    document.getElementById('teacherError').classList.remove('show');
+    document.getElementById('teacherEmail').value = '';
+    document.getElementById('teacherPassword').value = '';
+    document.getElementById('teacherEmail').focus();
+  }
+  function closeTeacherOverlay(){
+    document.getElementById('teacherOverlay').classList.remove('open');
+  }
+  async function submitTeacherPassword(){
+    const dict = translations[currentLang], errEl = document.getElementById('teacherError');
+    const email = document.getElementById('teacherEmail').value.trim(), password = document.getElementById('teacherPassword').value;
+    if(!email || !password){ errEl.textContent = dict.wrongCredentials || 'أدخل الإيميل وكلمة المرور'; errEl.classList.add('show'); return; }
+    const btn = document.getElementById('teacherSubmitBtn'); if(btn.disabled) return; btn.disabled = true;
+    try{
+      const { error } = await supa.auth.signInWithPassword({ email, password });
+      if(error) throw error;
+      const info = await milexResolveStaff();
+      if(!info.legacy){
+        let why = '';
+        if(info.exists){
+          if(!info.active) why = 'الحساب ده موقوف — كلّم المدرس';
+          else if(info.role !== 'teacher') why = 'ده حساب مساعد — ادخل من خانة «المساعد»';
+        }else why = 'الحساب ده مش مسجّل كمدرس';
+        if(why){ try{ await supa.auth.signOut(); }catch(_){} errEl.textContent = why; errEl.classList.add('show'); return; }
+      }
+      MILEX.setStaff(info.legacy ? { legacy:true } : Object.assign({}, info, { legacy:false }));
+      errEl.classList.remove('show'); milexStartSession(); closeTeacherOverlay(); showHub();
+    }catch(e){ console.error(e); errEl.textContent = loginErr(e, dict); errEl.classList.add('show'); }
+    finally{ btn.disabled = false; }
+  }
+  // النت فاصل مش زي باسورد غلط — لازم الرسالة توضح الفرق
+  function loginErr(e, dict){
+    if(!navigator.onLine || /fetch|network|load failed/i.test(String(e && e.message))) return currentLang === 'ar' ? 'مفيش اتصال بالإنترنت — جرّب تاني' : 'No internet connection — try again';
+    return dict.wrongCredentials;
+  }
+
+  function openAssistantOverlay(){
+    document.getElementById('assistantOverlay').classList.add('open');
+    document.getElementById('assistantError').classList.remove('show');
+    document.getElementById('assistantEmail').value = '';
+    document.getElementById('assistantPassword').value = '';
+    document.getElementById('assistantEmail').focus();
+  }
+  function closeAssistantOverlay(){
+    document.getElementById('assistantOverlay').classList.remove('open');
+  }
+  async function submitAssistantLogin(){
+    const dict = translations[currentLang], errEl = document.getElementById('assistantError');
+    const email = document.getElementById('assistantEmail').value.trim(), password = document.getElementById('assistantPassword').value;
+    if(!email || !password){ errEl.textContent = dict.wrongCredentials || 'أدخل الإيميل وكلمة المرور'; errEl.classList.add('show'); return; }
+    const btn = document.getElementById('assistantSubmitBtn'); btn.disabled = true;
+    try{
+      const { error } = await supa.auth.signInWithPassword({ email, password });
+      if(error) throw error;
+      const info = await milexResolveStaff();
+      if(!info.legacy && info.exists && !info.active){
+        try{ await supa.auth.signOut(); }catch(_){}
+        errEl.textContent = 'الحساب ده موقوف — كلّم المدرس'; errEl.classList.add('show'); return;
+      }
+      if(!info.legacy && !info.exists){
+        try{ await supa.auth.signOut(); }catch(_){}
+        errEl.textContent = 'الحساب ده لسه ما اتعتمدش — كلّم المدرس'; errEl.classList.add('show'); return;
+      }
+      MILEX.setStaff(info.legacy || !info.exists ? { legacy:true } : Object.assign({}, info, { legacy:false }));
+      errEl.classList.remove('show'); milexStartAssistantSession(); closeAssistantOverlay(); showAssistantHub();
+    }catch(e){ console.error(e); errEl.textContent = loginErr(e, dict); errEl.classList.add('show'); }
+    finally{ btn.disabled = false; }
+  }
+
+  function openChangePasswordOverlay(){
+    document.getElementById('currentPassword').value = '';
+    document.getElementById('newPassword').value = '';
+    document.getElementById('confirmPassword').value = '';
+    document.getElementById('changePasswordError').classList.remove('show');
+    document.getElementById('changePasswordSuccess').classList.remove('show');
+    document.getElementById('changePasswordOverlay').classList.add('open');
+    document.getElementById('currentPassword').focus();
+  }
+  function closeChangePasswordOverlay(){
+    document.getElementById('changePasswordOverlay').classList.remove('open');
+  }
+  async function submitChangePassword(){
+    const dict = translations[currentLang];
+    const cur = document.getElementById('currentPassword').value;
+    const next = document.getElementById('newPassword').value;
+    const confirm = document.getElementById('confirmPassword').value;
+    const errEl = document.getElementById('changePasswordError');
+    const okEl = document.getElementById('changePasswordSuccess');
+    errEl.classList.remove('show'); okEl.classList.remove('show');
+
+    const { data: sessionData } = await supa.auth.getSession();
+    if(!sessionData?.session){ errEl.textContent = dict.errCurrentWrong; errEl.classList.add('show'); return; }
+    if(!cur){ errEl.textContent = dict.errCurrentWrong; errEl.classList.add('show'); return; }
+    const { data: userData } = await supa.auth.getUser();
+    const currentEmail = userData?.user?.email;
+    if(!currentEmail){ errEl.textContent = dict.errCurrentWrong; errEl.classList.add('show'); return; }
+    const { error: reauthError } = await supa.auth.signInWithPassword({ email: currentEmail, password: cur });
+    if(reauthError){ errEl.textContent = dict.errCurrentWrong; errEl.classList.add('show'); return; }
+    if(next.length < 8){
+      errEl.textContent = dict.errTooShort; errEl.classList.add('show'); return;
+    }
+    if(next !== confirm){
+      errEl.textContent = dict.errMismatch; errEl.classList.add('show'); return;
+    }
+    const { error: updateError } = await supa.auth.updateUser({ password: next });
+    if(updateError){ errEl.textContent = updateError.message || dict.errCurrentWrong; errEl.classList.add('show'); return; }
+    okEl.classList.add('show');
+    setTimeout(closeChangePasswordOverlay, 1200);
+  }
+
+  // اللغة والثيم بييجوا من صفحة الإعدادات (milex-theme-sync.js)
+  applyLanguage((window.MX_LANG && MX_LANG.get()) || 'ar');
+
+  // لو الجهاز ده مسجّل دخول قبل كده: افتح صفحة المدرس/المساعد على طول (ومتطلبش الإيميل والباسورد تاني)
+  // ولو رجعت من صفحة تانية بزرار الرجوع: يرجّعك لنفس الصفحة الرئيسية بدل شاشة الاختيار الأولى
+  (async function milexRestoreLogin(){
+    try{
+      let role = null;
+      try{ role = sessionStorage.getItem('tn.milexActiveRole'); }catch(e){}
+      const tOk = milexIsSessionValid(), aOk = milexIsAssistantSessionValid();
+      if(role !== 'teacher' && role !== 'assistant') role = tOk ? 'teacher' : (aOk ? 'assistant' : null);
+      if(role === 'teacher' && !tOk) role = aOk ? 'assistant' : null;
+      if(role === 'assistant' && !aOk) role = tOk ? 'teacher' : null;
+      if(!role) return;
+
+      const rs = document.getElementById('roleScreen');
+      rs.style.visibility = 'hidden';                       // من غير وميض لشاشة الاختيار
+      const { data } = await supa.auth.getSession();
+      if(!(data && data.session)){                          // الجلسة خلصت على السيرفر → دخول من جديد
+        milexClearSession(); milexClearAssistantSession(); MILEX.setStaff(null);
+        rs.style.visibility = '';
+        return;
+      }
+      const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;
+      const quiet = !!(nav && nav.type === 'back_forward'); // رجوع من صفحة تانية: من غير أنيميشن الدخول
+      if(role === 'teacher') showHub(quiet); else showAssistantHub(quiet);
+    }catch(e){
+      const rs = document.getElementById('roleScreen'); if(rs) rs.style.visibility = '';
+    }
+  })();
+</script>
+
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+</script>
+<script src="milex-copilot.js?v=6" defer></script>
+</body>
+</html>

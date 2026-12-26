@@ -1,0 +1,29 @@
+/* دارك مود للصفحات اللي ماكانش فيها (ولي الأمر، سجل العمليات، التسجيل، الامتحانات) */
+html[data-theme="dark"]{
+  color-scheme:dark;
+  /* parent_portal */
+  --bg-main:#141414; --bg-secondary:#1B1B1B; --bg-dark-beige:#222; --card-bg:#1F1F1F;
+  --text-main:#F3E9E8; --text-secondary:#C3B1B0; --petrol:#FF6B63; --petrol-dark:#FFB0AA; --wood:#E0473F; --wood-light:#614645;
+  --border:rgba(236,185,184,.16); --gold-soft:rgba(255,107,99,.14);
+  --success:#5FBF6A; --success-soft:rgba(95,191,106,.15); --warning:#E3B15B; --warning-soft:rgba(227,177,91,.15);
+  --error:#FF8A80; --error-soft:rgba(255,138,128,.15);
+  --shadow-sm:0 2px 8px rgba(0,0,0,.35); --shadow-md:0 4px 16px rgba(0,0,0,.4); --shadow-lg:0 8px 24px rgba(0,0,0,.45);
+  /* audit_log */
+  --bg:#141414; --card:#1F1F1F; --ink:#F3E9E8; --muted:#C3B1B0; --line:rgba(236,185,184,.16); --gold:#FF6B63; --bad:#FF8A80; --ok:#6FCF73;
+  /* student_registration / test */
+  --bg-0:#141414; --bg-1:#181818; --bg-2:#1D1D1D; --card-border:rgba(236,185,184,.16);
+  --gold-light:#FF9A93; --gold-deep:#FFB0AA; --bronze:#E0473F; --text:#F3E9E8;
+  /* exam / exam_builder */
+  --paper:#141414; --soft:#1C1C1C; --brand:#FF6B63; --brand-d:#FFB0AA; --brand-soft:#332929; --line-d:rgba(236,185,184,.28);
+  --ok-soft:#1C2B1F; --err:#FF8A80; --err-soft:#33201F; --warn:#E3B15B; --warn-soft:#322A18;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+}
+html[data-theme="dark"] body{background-image:none}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#262626;color:#F3E9E8;border-color:rgba(236,185,184,.22)}
+html[data-theme="dark"] ::placeholder{color:#9d8e8e}
+html[data-theme="dark"] .btn,html[data-theme="dark"] button.btn{background:#262626;color:#F3E9E8}
+html[data-theme="dark"] .btn.primary,html[data-theme="dark"] .btn-primary,html[data-theme="dark"] .btn.brand{background:#FF6B63;color:#191212}
+html[data-theme="dark"] img.logo,html[data-theme="dark"] .logo{filter:brightness(1.15)}
+html[data-theme="dark"] table th{background:#262626}
+
+html[data-theme="dark"] img[src="logo.webp"]{content:url(logo-dark.webp);filter:none}

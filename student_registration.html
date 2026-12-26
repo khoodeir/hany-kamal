@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="en" style="visibility:hidden">
+<head>
+<script src="milex-session.js"></script>
+<script src="milex-theme-sync.js" data-apply="1"></script>
+<meta name="milex-perm" content="register">
+<link rel="stylesheet" href="milex-dark.css">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+  (function(){
+    try{
+      var teacher = JSON.parse(sessionStorage.getItem('tn.milexTeacherSession') || 'null');
+      var assistant = JSON.parse(sessionStorage.getItem('tn.milexAssistantSession') || 'null');
+      var allowed = (teacher && teacher.exp && Date.now() < teacher.exp) || (assistant && assistant.exp && Date.now() < assistant.exp);
+      if(!allowed) window.location.replace('index.html');
+      else document.documentElement.style.visibility = 'visible';
+    }catch(e){ window.location.replace('index.html'); }
+  })();
+</script>
+<title>Student Registration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&family=Cairo:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{
+
+  --bg-0:#F8F5F5; --bg-1:#F3E9E8; --bg-2:#EADFDF;
+  --card:rgba(255,255,255,0.85); --card-border:rgba(200,13,13,0.18);
+  --gold:#C80D0D; --gold-light:#574B4B; --gold-deep:#1C0E0E; --bronze:#574B4B;
+  --text:#1C1414; --muted:#6B6060; --border:rgba(200,13,13,0.16);
+  --error:#B5555A; --success:#2E7D32; --radius:14px;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; min-height:100vh;
+  background: linear-gradient(165deg, var(--bg-0) 0%, var(--bg-1) 55%, var(--bg-2) 100%);
+  font-family:'Inter', 'Segoe UI', Arial, sans-serif;
+  display:flex; align-items:center; justify-content:center; padding:48px 16px; color:var(--text);
+  transition: background .2s ease;
+}
+[dir="rtl"] body{ font-family:'Cairo','Inter',sans-serif; }
+[dir="rtl"] h1,
+[dir="rtl"] #successView h2{ font-family:'Cairo','Cormorant Garamond',serif; }
+[dir="rtl"] label{ direction:rtl; }
+
+.card{
+  position:relative; width:100%; max-width:540px;
+  background:var(--card);
+  -webkit-backdrop-filter: blur(16px) saturate(110%);
+  backdrop-filter: blur(16px) saturate(110%);
+  border-radius:20px; padding:38px 38px 34px;
+  box-shadow:0 18px 40px rgba(28,20,20,0.14);
+  border:1px solid var(--card-border);
+  animation:cardIn .5s ease both;
+}
+@keyframes cardIn{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:translateY(0); } }
+@media (prefers-reduced-motion: reduce){ .card{ animation:none; } }
+
+.lang-toggle{
+  position:absolute; top:18px; right:18px; display:flex; gap:3px;
+  background:rgba(200,13,13,0.07); border:1px solid var(--border);
+  border-radius:999px; padding:4px; z-index:5;
+}
+[dir="rtl"] .lang-toggle{ right:auto; left:18px; }
+.lang-toggle button{
+  border:none; background:transparent; padding:6px 13px; border-radius:999px;
+  font-family:inherit; font-size:11.5px; font-weight:700; color:var(--muted);
+  cursor:pointer; letter-spacing:.3px; transition:all .15s ease;
+}
+.lang-toggle button:hover{ color:var(--gold-light); }
+.lang-toggle button.active{ background:var(--gold-deep); color:#FFFFFF; }
+
+.title-wrap{
+  text-align:center;
+  margin-bottom:24px;
+}
+
+.crest{
+  width:min(240px,70vw);
+  margin:0 auto 10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.crest img{
+  width:100%;
+  height:auto;
+  display:block;
+}
+
+h1{
+  font-family:'Cormorant Garamond', 'Poppins', serif;
+  font-weight:600;
+  font-size:27px;
+  letter-spacing:0.2px;
+  margin:0 0 8px;
+  color:var(--gold-light);
+}
+
+.divider{
+  width:42px;
+  height:1px;
+  margin:0 auto 12px;
+  border:none;
+  background:var(--border);
+}
+
+.teacher-name{
+  text-align:center;
+  font-size:15px;
+  font-weight:700;
+  color:var(--gold-deep);
+  letter-spacing:0.1px;
+  margin:0 0 8px;
+}
+
+.teacher-tagline{
+  text-align:center;
+  font-size:12.5px;
+  font-weight:500;
+  font-style:italic;
+  color:var(--bronze);
+  margin:0 0 18px;
+}
+
+.subtitle{
+  text-align:center;
+  color:var(--muted);
+  font-size:13.5px;
+  line-height:1.6;
+  margin:0 auto 26px;
+  padding:0 10px;
+  max-width:460px;
+}
+label{ display:flex; align-items:center; gap:4px; font-weight:600; font-size:13px; margin-bottom:9px; color:var(--gold-light); text-transform:uppercase; letter-spacing:0.6px; }
+label .req{ color:var(--error); text-transform:none; }
+label .note{ color:var(--muted); font-size:10.5px; font-weight:500; text-transform:none; letter-spacing:0.2px; }
+.field{ margin-bottom:22px; }
+
+input[type="text"], input[type="tel"], select{
+  width:100%; padding:13px 15px; border:1.5px solid var(--border); border-radius:10px;
+  font-family:inherit; font-size:15px; color:var(--text); background:rgba(255,255,255,0.6); outline:none;
+  transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;
+  appearance:none; -webkit-appearance:none;
+}
+input::placeholder{ color:#6B6060; }
+select{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='8' viewBox='0 0 14 8'><path d='M1 1l6 6 6-6' stroke='%236B6060' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat:no-repeat; background-position:right 16px center; padding-right:40px; cursor:pointer;
+}
+[dir="rtl"] select{
+  background-position:left 16px center; padding-right:15px; padding-left:40px;
+}
+select:invalid{ color:#6B6060; }
+select option{ color:var(--text); background:#F8F5F5; }
+select option:checked, select option:hover{ background:var(--gold-deep); color:#FFFFFF; }
+.group-time{ font-size:10.5px; color:rgba(200,13,13,0.38); font-weight:400; letter-spacing:0; text-transform:none; margin-left:8px; }
+[dir="rtl"] .group-time{ margin-left:0; margin-right:8px; }
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus{
+  -webkit-text-fill-color:var(--text);
+  caret-color:var(--text);
+  transition:background-color 9999s ease-in-out 0s;
+  box-shadow:0 0 0 1000px rgba(255,255,255,0.55) inset;
+}
+input:hover, select:hover{ border-color:rgba(200,13,13,0.36); }
+input:focus, select:focus{ border-color:var(--gold); background:rgba(255,255,255,0.85); box-shadow:0 0 0 3px rgba(200,13,13,0.14); }
+input.invalid{ border-color:var(--error); }
+input.invalid:focus{ box-shadow:0 0 0 3px rgba(181,85,90,0.16); }
+
+.hint{ font-size:12.5px; color:var(--muted); margin-top:7px; }
+.error-msg{ font-size:12.5px; color:var(--error); margin-top:7px; display:none; font-weight:500; }
+.field.has-error .error-msg{ display:block; }
+.field.has-error .hint{ display:none; }
+
+button.submit{
+  width:100%; padding:14px; margin-top:10px;
+  background: linear-gradient(135deg, var(--gold-deep) 0%, var(--gold) 100%);
+  color:#FFFFFF; border:none;
+  border-radius:10px; font-family:inherit; font-size:15.5px; font-weight:700; cursor:pointer;
+  letter-spacing:0.2px; box-shadow:0 6px 16px rgba(28,20,20,0.22);
+  transition:filter .15s ease, box-shadow .15s ease;
+}
+button.submit:hover{ filter:brightness(1.06); box-shadow:0 8px 20px rgba(28,20,20,0.28); }
+button.submit:active{ filter:brightness(0.96); }
+button.submit:disabled{ opacity:0.5; cursor:not-allowed; box-shadow:none; }
+
+.status{
+  margin-top:18px; text-align:center; font-size:14px; font-weight:500; padding:12px 14px;
+  border-radius:10px; display:none;
+}
+.status.success{ color:var(--success); background:rgba(46,125,50,0.1); border:1px solid rgba(46,125,50,0.28); display:block; }
+.status.failure{ color:var(--error); background:rgba(181,85,90,0.08); border:1px solid rgba(181,85,90,0.28); display:block; }
+
+@media (max-width:480px){ .card{ padding:34px 22px 28px; } h1{ font-size:25px; } .lang-toggle{ top:12px; right:12px; } [dir="rtl"] .lang-toggle{ left:12px; } }
+
+#successView{ display:none; text-align:center; }
+.icon-circle{
+  width:72px; height:72px; margin:4px auto 24px; border-radius:50%;
+  background:var(--success);
+  opacity:0.9;
+  display:flex; align-items:center; justify-content:center;
+  animation:popIn .4s ease .1s both;
+}
+@keyframes popIn{ from{ opacity:0; transform:scale(0.85); } to{ opacity:0.9; transform:scale(1); } }
+#successView h2{ font-family:'Cormorant Garamond', 'Poppins', serif; font-size:25px; font-weight:700; margin:0 0 12px; color:var(--gold-light); }
+#successView p{ font-size:15px; line-height:1.75; color:var(--muted); margin:0; }
+.qr-wrap{
+  display:none;
+  margin:22px auto 6px;
+  padding:18px;
+  background:#FFFFFF;
+  border:1px solid var(--border);
+  border-radius:14px;
+  width:fit-content;
+  box-shadow:0 8px 18px rgba(28,20,20,0.1);
+}
+.qr-wrap img{
+  display:block;
+  width:190px;
+  height:190px;
+  object-fit:contain;
+  margin:0 auto;
+}
+.qr-code-box{
+  margin-top:12px;
+  padding:10px 12px;
+  border:1px dashed var(--border);
+  border-radius:10px;
+  background:#F8F5F5;
+  text-align:center;
+}
+.qr-code-label{ font-size:11.5px; color:var(--muted); margin-bottom:4px; }
+.qr-code-text{
+  font-family:'Courier New', monospace;
+  font-size:24px; font-weight:700; letter-spacing:3px;
+  color:#1C0E0E; direction:ltr; user-select:all; -webkit-user-select:all;
+}
+.qr-copy{
+  margin-top:6px; font-size:12px; font-weight:600; color:var(--gold-light);
+  background:none; border:none; border-bottom:1px solid var(--gold-light);
+  cursor:pointer; font-family:inherit; padding:0 0 1px;
+}
+.qr-caption{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:10px;
+  text-align:center;
+}
+.qr-actions{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  margin-top:14px;
+}
+.qr-download, .qr-print{
+  font-size:13px;
+  font-weight:600;
+  color:var(--gold-light);
+  text-decoration:none;
+  border-bottom:1px solid var(--gold-light);
+  padding-bottom:1px;
+  background:none;
+  border-top:none; border-left:none; border-right:none;
+  font-family:inherit;
+  cursor:pointer;
+}
+@media print{
+  body *{ visibility:hidden; }
+  .qr-wrap, .qr-wrap *{ visibility:visible; }
+  .qr-actions{ display:none !important; }
+  .qr-wrap{
+    position:absolute; top:0; left:0; margin:0;
+    box-shadow:none; border:none; width:100%;
+  }
+}
+
+.powered-by{
+  margin-top:32px; text-align:center; font-size:11.5px; letter-spacing:1.2px; text-transform:uppercase;
+  color:var(--bronze);
+}
+.powered-by span{ color:var(--gold); font-weight:600; }
+
+#adminOverlay{ display:none; width:100%; max-width:640px; }
+.admin-card{
+  background:var(--card); -webkit-backdrop-filter: blur(16px) saturate(110%); backdrop-filter: blur(16px) saturate(110%);
+  border-radius:20px; padding:32px; box-shadow:0 18px 40px rgba(28,20,20,0.14); border:1px solid var(--card-border);
+}
+.admin-gate{ max-width:360px; margin:0 auto; text-align:center; }
+.admin-gate h2{ font-family:'Cormorant Garamond','Poppins',serif; color:var(--gold-light); font-size:23px; margin:0 0 18px; }
+.admin-gate input{ width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:10px; font-family:inherit; font-size:15px; background:rgba(255,255,255,0.6); outline:none; text-align:center; letter-spacing:2px; }
+.admin-gate input:focus{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(200,13,13,0.14); }
+.admin-gate .error-msg{ display:block; margin-top:10px; }
+.admin-gate button{ margin-top:14px; }
+.admin-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; flex-wrap:wrap; gap:10px; }
+.admin-top h2{ font-family:'Cormorant Garamond','Poppins',serif; color:var(--gold-light); font-size:22px; margin:0; }
+.admin-link, .btn-mini{
+  font-size:12.5px; font-weight:700; color:var(--gold-light); text-decoration:none; cursor:pointer;
+  background:rgba(200,13,13,0.08); border:1px solid var(--border); border-radius:999px; padding:7px 14px;
+  font-family:inherit;
+}
+.admin-link:hover, .btn-mini:hover{ background:rgba(200,13,13,0.14); }
+.stage-block{ border:1.5px solid var(--border); border-radius:14px; padding:16px 16px 18px; margin-bottom:16px; background:rgba(255,255,255,0.4); }
+.stage-block-head{ display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+.stage-block-head input{ flex:1; min-width:160px; padding:10px 12px; border:1.5px solid var(--border); border-radius:8px; font-family:inherit; font-size:14.5px; font-weight:700; color:var(--gold-deep); background:rgba(255,255,255,0.7); }
+.grade-block{ border:1px dashed var(--border); border-radius:10px; padding:12px; margin:10px 0; background:rgba(255,255,255,0.5); }
+.grade-block-head{ display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+.grade-block-head input{ flex:1; min-width:140px; padding:9px 11px; border:1.5px solid var(--border); border-radius:8px; font-family:inherit; font-size:13.5px; font-weight:600; background:rgba(255,255,255,0.75); }
+.group-row{ display:flex; align-items:center; gap:6px; margin-bottom:7px; flex-wrap:wrap; }
+.group-row input{ padding:8px 10px; border:1.5px solid var(--border); border-radius:7px; font-family:inherit; font-size:13px; background:rgba(255,255,255,0.85); }
+.group-row input.g-dayar{ width:130px; }
+.group-row input.g-time{ width:80px; }
+.field-tag{ font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-right:2px; }
+[dir="rtl"] .field-tag{ margin-right:0; margin-left:2px; }
+.btn-x{
+  border:none; background:rgba(181,85,90,0.12); color:var(--error); width:24px; height:24px; border-radius:50%;
+  cursor:pointer; font-size:13px; line-height:1; font-weight:700; flex-shrink:0;
+}
+.btn-x:hover{ background:rgba(181,85,90,0.22); }
+.btn-add-inline{
+  border:1px dashed var(--gold-light); background:transparent; color:var(--gold-light); font-weight:700;
+  font-size:12px; border-radius:8px; padding:6px 11px; cursor:pointer; font-family:inherit; margin-top:2px;
+}
+.btn-add-inline:hover{ background:rgba(200,13,13,0.08); }
+.admin-actions{ display:flex; gap:10px; margin-top:22px; flex-wrap:wrap; }
+.admin-actions button{ flex:1; min-width:140px; }
+.btn-secondary{
+  background:transparent; color:var(--gold-light); border:1.5px solid var(--gold-light);
+  padding:12px; border-radius:10px; font-family:inherit; font-size:14px; font-weight:700; cursor:pointer;
+}
+.btn-secondary:hover{ background:rgba(200,13,13,0.06); }
+.pw-change{ margin-top:26px; padding-top:18px; border-top:1px solid var(--border); }
+.pw-change h3{ font-size:13.5px; color:var(--gold-deep); margin:0 0 10px; }
+.pw-change-row{ display:flex; gap:8px; flex-wrap:wrap; }
+.pw-change-row input{ flex:1; min-width:130px; padding:9px 11px; border:1.5px solid var(--border); border-radius:8px; font-family:inherit; font-size:13px; background:rgba(255,255,255,0.7); }
+.admin-status{ margin-top:14px; text-align:center; font-size:13px; font-weight:600; padding:10px; border-radius:8px; display:none; }
+.admin-status.show-success{ display:block; color:var(--success); background:rgba(46,125,50,0.1); border:1px solid rgba(46,125,50,0.28); }
+.admin-status.show-error{ display:block; color:var(--error); background:rgba(181,85,90,0.08); border:1px solid rgba(181,85,90,0.28); }
+.admin-section-title{ font-family:'Cormorant Garamond','Poppins',serif; color:var(--gold-light); font-size:19px; font-weight:700; margin:26px 0 14px; padding-top:18px; border-top:1px solid var(--border); }
+.city-row{ display:flex; align-items:center; gap:6px; margin-bottom:7px; flex-wrap:wrap; }
+.city-row input{ flex:1; min-width:140px; padding:8px 10px; border:1.5px solid var(--border); border-radius:7px; font-family:inherit; font-size:13px; background:rgba(255,255,255,0.85); }
+
+.gov-visibility-box{ border:1.5px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:16px; background:rgba(255,255,255,0.4); max-height:260px; overflow-y:auto; }
+.gov-visibility-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px; }
+.gov-visibility-head span{ font-size:13px; font-weight:700; color:var(--gold-deep); }
+.gov-visibility-quick{ display:flex; gap:6px; }
+.gov-toggle-row{ display:flex; align-items:center; gap:9px; padding:6px 2px; border-bottom:1px dashed var(--border); }
+.gov-toggle-row:last-child{ border-bottom:none; }
+.gov-toggle-row input[type="checkbox"]{ width:17px; height:17px; accent-color:var(--gold); cursor:pointer; flex-shrink:0; }
+.gov-toggle-row label{ margin:0; text-transform:none; letter-spacing:0; font-weight:500; font-size:13.5px; color:var(--text); cursor:pointer; flex:1; }
+.gov-toggle-row.is-hidden label{ color:var(--muted); text-decoration:line-through; }
+</style>
+<script src="milex-common.js"></script>
+<link rel="preconnect" href="https://qrrytjsygvmxhywvzcnd.supabase.co">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#C80D0D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tensor">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="stylesheet" href="milex-theme.css">
+<script src="milex-motion.js" defer></script>
+<link rel="stylesheet" href="milex-mobile.css">
+</head>
+<body>
+<div class="card">
+  <div class="title-wrap">
+    <div class="crest">
+<img src="logo.webp" alt="Tensor">    </div>
+    <h1 data-i18n="title">Student Registration</h1>
+    <hr class="divider">
+  </div>
+  <p class="subtitle" data-i18n="subtitle">Fill out the form to register. A QR code will appear after submission — keep it, you'll need it to attend.</p>
+
+  <form id="regForm" novalidate>
+    <div class="field" id="fullNameField">
+      <label for="fullName" data-i18n="labelFullName">Full Name</label>
+      <input type="text" id="fullName" name="fullName" data-i18n-ph="phFullName" placeholder="Enter student's full name" required>
+      <div class="hint" data-i18n="hintName">Letters only, no numbers or symbols</div>
+      <div class="error-msg" data-i18n="errName">Full name must contain letters only</div>
+    </div>
+
+    <div class="field" id="studentPhoneField">
+      <label for="studentPhone"><span data-i18n="labelStudentPhone">Student Phone</span></label>
+      <input type="tel" id="studentPhone" name="studentPhone" inputmode="numeric" maxlength="11" data-i18n-ph="phPhone" placeholder="01xxxxxxxxx" required>
+      <div class="hint" data-i18n="hintPhone">11 digits, starting with 01 (e.g. 01012345678)</div>
+      <div class="error-msg" data-i18n="errPhone">Enter a valid 11-digit number starting with 01</div>
+    </div>
+
+    <div class="field" id="parentPhoneField">
+      <label for="parentPhone" data-i18n="labelParentPhone">Parent Phone</label>
+      <input type="tel" id="parentPhone" name="parentPhone" inputmode="numeric" maxlength="11" data-i18n-ph="phPhone" placeholder="01xxxxxxxxx" required>
+      <div class="hint" data-i18n="hintPhone">11 digits, starting with 01 (e.g. 01012345678)</div>
+      <div class="error-msg" data-i18n="errPhone">Enter a valid 11-digit number starting with 01</div>
+    </div>
+
+    <div class="field" id="governorateField">
+      <label for="governorate" data-i18n="labelGovernorate">Governorate</label>
+      <select id="governorate" name="governorate" required>
+        <option value="" disabled selected data-i18n="selectPlaceholder">Select an option ...</option>
+      </select>
+    </div>
+
+    <div class="field" id="cityField">
+      <label for="city" data-i18n="labelCity">City</label>
+      <select id="city" name="city" required>
+        <option value="" disabled selected data-i18n="selectPlaceholder">Select an option ...</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="stage" data-i18n="labelStage">Educational Stage</label>
+      <select id="stage" name="stage" required>
+        <option value="" disabled selected data-i18n="selectPlaceholder">Select an option ...</option>
+        <option value="Preparatory" data-i18n="stagePreparatory">Preparatory</option>
+        <option value="Secondary" data-i18n="stageSecondary">Secondary</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="grade" data-i18n="labelGrade">Grade</label>
+      <select id="grade" name="grade" required>
+        <option value="" disabled selected data-i18n="selectPlaceholder">Select an option ...</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="group" data-i18n="labelGroup">Group</label>
+      <select id="group" name="group" required>
+        <option value="" disabled selected data-i18n="selectPlaceholder">Select an option ...</option>
+      </select>
+    </div>
+
+    <button type="submit" class="submit" id="submitBtn" data-i18n="btnSubmit">Submit</button>
+    <div class="status" id="status"></div>
+  </form>
+
+  <div id="successView">
+    <div class="icon-circle">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5 13l4 4L19 7" stroke="#1C0E0E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h2 data-i18n="successTitle">Registration Submitted!</h2>
+    <p data-i18n="successText">Thanks for registering. Here is your QR code.</p>
+
+    <div class="qr-wrap" id="qrWrap">
+      <img id="qrImage" src="" alt="QR Code">
+      <div class="qr-code-box" id="qrCodeBox" style="display:none;">
+        <div class="qr-code-label" data-i18n="qrCodeLabel">Your code (type it if scanning isn't possible)</div>
+        <div class="qr-code-text" id="qrCodeText"></div>
+        <button type="button" class="qr-copy" id="qrCopy" data-i18n="qrCopy">Copy code</button>
+      </div>
+      <div class="qr-caption" data-i18n="qrCaption">Keep this QR code — you'll need it to attend</div>
+      <div class="qr-actions">
+        <a href="#" download="student-qr.png" class="qr-download" id="qrDownload" data-i18n="qrDownload">Download QR</a>
+        <button type="button" class="qr-print" id="qrPrint" data-i18n="qrPrint">Print</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="powered-by"><span data-i18n="poweredBy">Powered by</span> <span><a href="https://wa.me/201281482393" target="_blank" rel="noopener noreferrer" style="color:inherit;">KHODEIR</a></span></div>
+</div>
+
+<div id="adminOverlay">
+  <div class="admin-card">
+
+    <div id="adminGate" class="admin-gate">
+      <h2>لوحة التحكم</h2>
+      <input type="password" id="adminPasswordInput" name="adminPassField_noauto" placeholder="ادخل الباسورد" autocomplete="new-password">
+      <div class="error-msg" id="adminGateError">باسورد غلط، حاول تاني</div>
+      <button type="button" class="submit" id="adminGateBtn" style="margin-top:14px;">دخول</button>
+      <div style="margin-top:16px;"><a href="#" class="admin-link" id="adminBackFromGate">رجوع للصفحة الرئيسية</a></div>
+    </div>
+
+    <div id="adminPanel" style="display:none;">
+      <div class="admin-top">
+        <h2>تعديل السنين الدراسية والمجاميع</h2>
+        <a href="#" class="admin-link" id="adminBackTop">رجوع للتسجيل</a>
+        <a href="manage_groups.html" class="admin-link" style="margin-inline-start:12px;">🗓️ تعديل المجاميع (صفحة مستقلة)</a>
+      </div>
+
+      <div id="stagesContainer"></div>
+
+      <button type="button" class="btn-add-inline" id="addStageBtn">+ إضافة مرحلة دراسية</button>
+
+      <div class="admin-section-title">المحافظات والمدن</div>
+
+      <div class="gov-visibility-box">
+        <div class="gov-visibility-head">
+          <span>المحافظات اللي هتظهر في نموذج التسجيل</span>
+          <div class="gov-visibility-quick">
+            <button type="button" class="btn-mini" id="govShowAllBtn">إظهار الكل</button>
+            <button type="button" class="btn-mini" id="govHideAllBtn">إخفاء الكل</button>
+          </div>
+        </div>
+        <div id="govVisibilityList"></div>
+      </div>
+
+      <div class="field" style="margin-bottom:14px;">
+        <select id="adminGovSelect" style="width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:9px; font-family:inherit; font-size:14.5px; font-weight:600; color:var(--gold-deep); background:rgba(255,255,255,0.75); cursor:pointer;"></select>
+      </div>
+
+      <div id="govsContainer"></div>
+
+      <button type="button" class="btn-add-inline" id="addGovBtn">+ إضافة محافظة جديدة</button>
+
+      <div class="admin-actions">
+        <button type="button" class="submit" id="saveDataBtn">حفظ التعديلات</button>
+        <button type="button" class="btn-secondary" id="resetDataBtn">استرجاع الإعدادات الافتراضية</button>
+      </div>
+      <div class="admin-status" id="adminStatus"></div>
+
+      <div class="pw-change">
+        <h3>تغيير الباسورد</h3>
+        <div class="pw-change-row">
+          <input type="password" id="newPasswordInput" placeholder="باسورد جديد" autocomplete="off">
+          <button type="button" class="btn-mini" id="changePasswordBtn">تحديث الباسورد</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="vendor/supabase.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script>
+
+const I18N = {
+  en: {
+    title: "Student Registration",
+    subtitle: "Fill out the form to register. A QR code will appear after submission — keep it, you'll need it to attend.",
+    labelFullName: "Full Name",
+    phFullName: "Enter student's full name",
+    hintName: "Letters only, no numbers or symbols",
+    errName: "Full name must contain letters only",
+    labelStudentPhone: "Student Phone",
+    phPhone: "01xxxxxxxxx",
+    hintPhone: "11 digits, starting with 01 (e.g. 01012345678)",
+    errPhone: "Enter a valid 11-digit number starting with 01",
+    labelParentPhone: "Parent Phone",
+    labelGovernorate: "Governorate",
+    labelCity: "City",
+    labelStage: "Educational Stage",
+    labelGrade: "Grade",
+    labelGroup: "Group",
+    groupA: "A",
+    groupB: "B",
+    groupC: "C",
+    groupATime: "5:00",
+    groupBTime: "7:00",
+    groupCTime: "9:00",
+    selectPlaceholder: "Select an option ...",
+    stagePreparatory: "Preparatory",
+    stageSecondary: "Secondary",
+    gradeFirst: "First Grade",
+    gradeSecond: "Second Grade",
+    gradeThird: "Third Grade",
+    gradeThirdPrep: "Third Grade",
+    gradeFirstPrep: "First Grade",
+    gradeSecondPrep: "Second Grade",
+    btnSubmit: "Submit",
+    submitting: "Submitting...",
+    successTitle: "Registration Submitted!",
+    successText: "Thanks for registering. Here is your QR code.",
+    qrCaption: "Keep this QR code — you'll need it to attend",
+    qrDownload: "Download QR",
+    qrCodeLabel: "Your code (type it if scanning isn't possible)",
+    qrCopy: "Copy code",
+    qrCopied: "Copied ✓",
+    qrPrint: "Print",
+    poweredBy: "Powered by",
+    chatAssistant: "Teacher's assistant",
+    chatPlaceholder: "Ask about your schedule...",
+    chatSend: "Send",
+    errGeneric: "Something went wrong while submitting. Please try again.",
+    errRegistrationFailed: "Registration failed.",
+    errPhoneRegistered: "This phone number is already registered.",
+    chatNoResponse: "No response",
+    chatServerError: "Server Error"
+  },
+  ar: {
+    title: "تسجيل الطلاب",
+    subtitle: "املأ النموذج للتسجيل. هيظهرلك كود QR بعد التسجيل، لازم تحتفظ بيه عشان تحضر.",
+    labelFullName: "الاسم بالكامل",
+    phFullName: "اكتب اسمك بالكامل",
+    hintName: "حروف فقط، من غير أرقام أو رموز",
+    errName: "الاسم لازم يكون حروف فقط",
+    labelStudentPhone: "رقم هاتف الطالب",
+    phPhone: "01xxxxxxxxx",
+    hintPhone: "11 رقم، تبدأ بـ 01 (مثال: 01012345678)",
+    errPhone: "اكتب رقم صحيح مكوّن من 11 رقم يبدأ بـ 01",
+    labelParentPhone: "رقم هاتف ولي الأمر",
+    labelGovernorate: "المحافظة",
+    labelCity: "المدينة",
+    labelStage: "المرحلة الدراسية",
+    labelGrade: "الصف",
+    labelGroup: "المجموعة",
+    groupA: "A",
+    groupB: "B",
+    groupC: "C",
+    groupATime: "5:00",
+    groupBTime: "7:00",
+    groupCTime: "9:00",
+    selectPlaceholder: "اختر ...",
+    stagePreparatory: "المرحلة الإعدادية",
+    stageSecondary: "المرحلة الثانوية",
+    gradeFirst: "الصف الأول الثانوي",
+    gradeSecond: "الصف الثاني الثانوي",
+    gradeThird: "الصف الثالث الثانوي",
+    gradeThirdPrep: "الصف الثالث الإعدادي",
+    gradeFirstPrep: "الصف الأول الإعدادي",
+    gradeSecondPrep: "الصف الثاني الإعدادي",
+    btnSubmit: "تسجيل",
+    submitting: "جاري الإرسال...",
+    successTitle: "تم التسجيل بنجاح!",
+    successText: "شكرًا لتسجيلك. ده كود الـ QR بتاعك.",
+    qrCaption: "احتفظ بكود الـ QR ده، هتحتاجه عشان تحضر",
+    qrDownload: "تحميل الـ QR",
+    qrCodeLabel: "رقم الكود بتاعك (تقدر تكتبه بدل المسح)",
+    qrCopy: "نسخ الكود",
+    qrCopied: "اتنسخ ✓",
+    qrPrint: "طباعة",
+    poweredBy: "Powered by",
+    chatAssistant: "مساعد المدرس",
+    chatPlaceholder: "اسأل عن جدولك...",
+    chatSend: "إرسال",
+    errGeneric: "حصل خطأ أثناء الإرسال. حاول تاني.",
+    errRegistrationFailed: "فشل التسجيل.",
+    errPhoneRegistered: "رقم الهاتف ده مسجل بالفعل.",
+    chatNoResponse: "لا يوجد رد",
+    chatServerError: "خطأ في السيرفر"
+  }
+};
+
+let currentLang = localStorage.getItem("tn.regLang") || "en";
+
+function t(key){
+  return (I18N[currentLang] && I18N[currentLang][key] != null) ? I18N[currentLang][key] : (I18N.en[key] || key);
+}
+
+const DEFAULT_REG_DATA = {
+  stages: [
+    {
+      key: "Preparatory", labelEn: "Preparatory", labelAr: "المرحلة الإعدادية",
+      grades: [
+        { value: "First Prep", labelEn: "First Grade", labelAr: "الصف الأول الإعدادي",
+          groups: [] },
+        { value: "Second Prep", labelEn: "Second Grade", labelAr: "الصف الثاني الإعدادي",
+          groups: [] },
+        { value: "Third Prep", labelEn: "Third Grade", labelAr: "الصف الثالث الإعدادي",
+          groups: [] }
+      ]
+    },
+    {
+      key: "Secondary", labelEn: "Secondary", labelAr: "المرحلة الثانوية",
+      grades: [
+        { value: "First Grade", labelEn: "First Grade", labelAr: "الصف الأول الثانوي",
+          groups: [] },
+        { value: "Second Grade", labelEn: "Second Grade", labelAr: "الصف الثاني الثانوي",
+          groups: [] },
+        { value: "Third Grade", labelEn: "Third Grade", labelAr: "الصف الثالث الثانوي",
+          groups: [] }
+      ]
+    }
+  ],
+  governorates: [
+    { key: "cairo", label: "القاهرة", cities: ["مدينة نصر","المعادي","حلوان","مصر الجديدة","الزيتون","شبرا","عين شمس","المرج","البساتين","دار السلام","السيدة زينب","الدرب الأحمر","وسط البلد","الزمالك","المقطم","القاهرة الجديدة","بدر","الشروق","العاصمة الإدارية الجديدة"].map(l=>({value:l,label:l})) },
+    { key: "giza", label: "الجيزة", cities: ["الجيزة","الدقي","العجوزة","إمبابة","بولاق الدكرور","الهرم","فيصل","أوسيم","كرداسة","أبو النمرس","الصف","أطفيح","البدرشين","منشأة القناطر","6 أكتوبر","الشيخ زايد","نزلة السمان","أبو رواش","منشأة دهشور","ساقية مكي","كفر طهرمس","الحوامدية","الطرانة","أبو غالب","إسطبل عنتر","البرجاية"].map(l=>({value:l,label:l})) },
+    { key: "alexandria", label: "الإسكندرية", cities: ["المنتزه","شرق","وسط","غرب","الجمرك","العامرية","برج العرب","العجمي","سيدي جابر","سموحة","ميامي","محرم بك","كرموز"].map(l=>({value:l,label:l})) },
+    { key: "dakahlia", label: "الدقهلية", cities: ["المنصورة","طلخا","ميت غمر","دكرنس","أجا","منية النصر","السنبلاوين","شربين","المنزلة","تمي الأمديد","الجمالية","بلقاس","نبروه","بني عبيد","المطرية","جمصة","دميرة","أبو الغيط","ميت الخولي","محلة دياي","شبراباص","ميت بدر حلاوة","كفر البيطاش","ميت الشرقي","جزيرة بني نصر","منية سمنود"].map(l=>({value:l,label:l})) },
+    { key: "sharqia", label: "الشرقية", cities: ["الزقازيق","بلبيس","منيا القمح","أبو حماد","أبو كبير","فاقوس","الحسينية","الإبراهيمية","ديرب نجم","كفر صقر","مشتول السوق","الصالحية الجديدة","ههيا","أولاد صقر","القرين","العاشر من رمضان","تل بسطة","كفر شبين","عرب غنيم","الصوالحة","ميت يعيش","كفر عبده","أولاد رزق","منشأة أبو عمر","كفر الحصر","أبو حجر"].map(l=>({value:l,label:l})) },
+    { key: "qalyubia", label: "القليوبية", cities: ["بنها","قليوب","شبرا الخيمة","القناطر الخيرية","طوخ","كفر شكر","الخانكة","شبين القناطر","العبور","الخصوص","مسطرد","سرياقوس","أبو زعبل","كفر العرب","أم دينار","بهتيم","شبرا النملة","كفر الجزار","ميت نما"].map(l=>({value:l,label:l})) },
+    { key: "gharbia", label: "الغربية", cities: ["طنطا","المحلة الكبرى","كفر الزيات","زفتى","سمنود","قطور","بسيون","السنطة","ميت حبيش","محلة مرحوم","سرسنا","منشأة سلطان","بشلا","كفر الشيخ إبراهيم","ميت النمر","ديروط الشريف","شبرا ملس","محلة أبو علي"].map(l=>({value:l,label:l})) },
+    { key: "monufia", label: "المنوفية", cities: ["شبين الكوم","منوف","سرس الليان","أشمون","الباجور","قويسنا","بركة السبع","تلا","الشهداء","السادات","شبرا بخوم","ميت حلفا","برهيم","كفر داود","منية عبيد","تتا","بجلة","ميت خلف","السبع آبار","شنشور"].map(l=>({value:l,label:l})) },
+    { key: "beheira", label: "البحيرة", cities: ["دمنهور","كفر الدوار","رشيد","إدكو","أبو حمص","أبو المطامير","إيتاي البارود","الدلنجات","المحمودية","الرحمانية","شبراخيت","كوم حمادة","بدر البحيرة","النوبارية","وادي النطرون","حوش عيسى","كفر جرجس","نقرها","الشونة","كوم الفرج","أبو خليل","الطواحن","صنهور","بولين","دهشتيت","كوم أشقر"].map(l=>({value:l,label:l})) },
+    { key: "kafr-elsheikh", label: "كفر الشيخ", cities: ["كفر الشيخ","دسوق","فوه","مطوبس","بلطيم","الحامول","بيلا","الرياض","سيدي سالم","قلين","البرلس","سيدي غازي","أبو الأسود","الغزيلة","الحدادي","تيدا","كفر الأشراف","منشأة كتخدا","بسنديلة","بلقطر"].map(l=>({value:l,label:l})) },
+    { key: "damietta", label: "دمياط", cities: ["دمياط","رأس البر","فارسكور","الزرقا","كفر سعد","كفر البطيخ","ميت أبو غالب","السرو","الروضة","عزبة البرج","شطا","جزيرة الوسطاني","الروضة الجديدة","كفر الرجال","الرمل","النخل الرمل","محلة روح"].map(l=>({value:l,label:l})) },
+    { key: "portsaid", label: "بورسعيد", cities: ["بورفؤاد","الشرق","الضواحي","المناخ","الزهور","الجنوب","حي العرب"].map(l=>({value:l,label:l})) },
+    { key: "ismailia", label: "الإسماعيلية", cities: ["الإسماعيلية","فايد","القنطرة شرق","القنطرة غرب","التل الكبير","أبو صوير","القصاصين","نفيشة","القصاصين الشرق","كوبري القديم","المحسمة","الفردان","الديفرسوار","تل المسخوطة","ساقية عبد الله"].map(l=>({value:l,label:l})) },
+    { key: "suez", label: "السويس", cities: ["السويس","عتاقة","الأربعين","الجناين","فيصل"].map(l=>({value:l,label:l})) },
+    { key: "north-sinai", label: "شمال سيناء", cities: ["العريش","الشيخ زويد","رفح","بئر العبد","الحسنة","نخل","الفلوسية","المهدية","الجورة","مسعيد","وادي العريش","أبو صياد","بئر لحفن","الريسة"].map(l=>({value:l,label:l})) },
+    { key: "south-sinai", label: "جنوب سيناء", cities: ["الطور","شرم الشيخ","دهب","نويبع","طابا","سانت كاترين","أبو رديس","رأس سدر","عيون موسى","أبو زنيمة","وادي فيران","نبق","وادي الشيخ","رأس محمد","الطرفة","وادي الغزالة","مويلح"].map(l=>({value:l,label:l})) },
+    { key: "fayoum", label: "الفيوم", cities: ["الفيوم","سنورس","إطسا","إبشواي","طامية","يوسف الصديق","قصر قارون","تونس","كوم أوشيم","سنهور","الديمة","الشوبك","عزبة الديمة","منشأة الكرام","جزيرة الذهب"].map(l=>({value:l,label:l})) },
+    { key: "beni-suef", label: "بني سويف", cities: ["بني سويف","الواسطى","ناصر","إهناسيا","ببا","سمسطا","الفشن","بياض العرب","الفنت","منقطين","النزلة","دميان","البهنسا","سدمنت الجبل","قلا الصمعان","الزرابي","بشواي"].map(l=>({value:l,label:l})) },
+    { key: "minya", label: "المنيا", cities: ["المنيا","ملوي","سمالوط","مغاغة","بني مزار","مطاي","أبو قرقاص","ديرمواس","العدوة","تونا الجبل","بني حسن","صنبو","نزلة الشيخ زيد","الشيخ عبادة","دير أبو حنس","كوم النجوم","بني خالد","عزبة الجزيرة"].map(l=>({value:l,label:l})) },
+    { key: "assiut", label: "أسيوط", cities: ["أسيوط","ديروط","منفلوط","القوصية","أبنوب","أبوتيج","صدفا","البدارى","ساحل سليم","الفتح","بني عدي","الحمراء","شطب","درنكة","الصوامعة","الوليدية","منقباد","البياضة","عرب المطاعنة"].map(l=>({value:l,label:l})) },
+    { key: "sohag", label: "سوهاج", cities: ["سوهاج","أخميم","جرجا","طهطا","طما","المراغة","البلينا","دار السلام","ساقلته","جهينة","المنشاة","العوامية","كوم الأحمر","الكولة","سمهود","شندويل","أولاد يحيى","الشيخ متولي","هو"].map(l=>({value:l,label:l})) },
+    { key: "qena", label: "قنا", cities: ["قنا","نجع حمادي","دشنا","أبوتشت","فرشوط","قوص","نقادة","الوقف","القلعة","أبو المنجا","أبو شوشة","فاو قبلي","دندرة","قفط","الدير","بهجورة","الطويرات"].map(l=>({value:l,label:l})) },
+    { key: "luxor", label: "الأقصر", cities: ["الأقصر","الزينية","البياضية","القرنة","الطود","أرمنت","إسنا","مدينة هابو","الكرنك","دير المدينة","الرزيقات","الرمادي","النجوع","القرنة الجديدة","مسعرة","جزيرة الموز"].map(l=>({value:l,label:l})) },
+    { key: "aswan", label: "أسوان", cities: ["أسوان","إدفو","كوم أمبو","دراو","نصر النوبة","البصيلية","السباعية","الرديسية","أبو سمبل","نجع الحصايه","غرب سهيل","جزيرة سهيل","النوبة الجديدة","الدكة","كلابشة","وادي السبوع","التوفيكية"].map(l=>({value:l,label:l})) },
+    { key: "new-valley", label: "الوادي الجديد", cities: ["الخارجة","الداخلة","الفرافرة","باريس","بلاط","القصر","بشندي","الماصرة","تنيدة","الشيخ واريد","عين أمور","الرشدة","موط","غرب المعصرة"].map(l=>({value:l,label:l})) },
+    { key: "matrouh", label: "مطروح", cities: ["مرسى مطروح","الحمام","العلمين","الضبعة","سيدي براني","السلوم","سيوة","النجيلة","الجارة","أغرمي","الظهر","مارينا","الساحل الشمالي","الزوايد","أبو منقار"].map(l=>({value:l,label:l})) },
+    { key: "red-sea", label: "البحر الأحمر", cities: ["الغردقة","سفاجا","القصير","مرسى علم","الشلاتين","حلايب","رأس غارب","الجونة","سهل حشيش","مرسى شاكر","وادي الجمال","رأس بناس","الكريمات","أم الحويطات","دهار"].map(l=>({value:l,label:l})) }
+  ]
+};
+
+const REG_DATA_KEY = "tn.regFormData";
+const ADMIN_PASSWORD_KEY = "tn.regAdminPassword";
+const DEFAULT_ADMIN_PASSWORD = "2026";
+
+function loadRegData(){
+  try{
+    const raw = localStorage.getItem(REG_DATA_KEY);
+    if (raw){
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.stages)){
+        if (!Array.isArray(parsed.governorates)){
+          parsed.governorates = [];
+        }
+
+        const existingKeys = new Set(parsed.governorates.map(g => g.key));
+        let repaired = false;
+        DEFAULT_REG_DATA.governorates.forEach(defGov => {
+          if (!existingKeys.has(defGov.key)){
+            parsed.governorates.push(JSON.parse(JSON.stringify(defGov)));
+            repaired = true;
+          }
+        });
+        if (repaired){
+          localStorage.setItem(REG_DATA_KEY, JSON.stringify(parsed));
+        }
+        return parsed;
+      }
+    }
+  } catch(e){  }
+  const fresh = JSON.parse(JSON.stringify(DEFAULT_REG_DATA));
+  localStorage.setItem(REG_DATA_KEY, JSON.stringify(fresh));
+  return fresh;
+}
+
+function saveRegData(data){
+  localStorage.setItem(REG_DATA_KEY, JSON.stringify(data));
+  return pushRegDataToServer(data);
+}
+
+function getAdminPassword(){
+  return localStorage.getItem(ADMIN_PASSWORD_KEY) || DEFAULT_ADMIN_PASSWORD;
+}
+
+function makeSlug(prefix){
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function normalizeTimeValue(raw){
+  let v = String(raw == null ? '' : raw).trim();
+  if (!v) return v;
+  if (!v.includes(':')){
+    return `${v}:00`;
+  }
+  const parts = v.split(':');
+  const hh = parts[0].trim();
+  let mm = (parts[1] || '').trim();
+  if (mm.length === 0) mm = '00';
+  if (mm.length === 1) mm = '0' + mm;
+  return `${hh}:${mm}`;
+}
+
+let regData = loadRegData();
+
+function findStage(stageKey){
+  return regData.stages.find(s => s.key === stageKey);
+}
+function findGrade(stageKey, gradeValue){
+  const stage = findStage(stageKey);
+  return stage ? stage.grades.find(g => g.value === gradeValue) : null;
+}
+
+function getGroupLabel(groupValue){
+  for (const stage of regData.stages){
+    for (const grade of stage.grades){
+      const opt = grade.groups.find(o => o.value === groupValue);
+      if (opt){
+        const shortTime = opt.time.replace(':00', '');
+        return `${opt.dayAr} ${shortTime}`;
+      }
+    }
+  }
+  return groupValue;
+}
+
+function findGovernorate(govKey){
+  return regData.governorates.find(g => g.key === govKey);
+}
+function getGovernorateLabel(govKey){
+  const gov = findGovernorate(govKey);
+  return gov ? gov.label : govKey;
+}
+function getCityLabel(govKey, cityValue){
+  const gov = findGovernorate(govKey);
+  if (!gov) return cityValue;
+  const city = gov.cities.find(c => c.value === cityValue);
+  return city ? city.label : cityValue;
+}
+
+const stageSelect = document.getElementById('stage');
+const gradeSelect = document.getElementById('grade');
+const groupSelect = document.getElementById('group');
+const govSelect = document.getElementById('governorate');
+const citySelect = document.getElementById('city');
+
+function populateGovernorateOptions(preserveSelection){
+  const previousGov = preserveSelection ? govSelect.value : "";
+  govSelect.innerHTML = "";
+
+  const placeholder = document.createElement('option');
+  placeholder.value = "";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  placeholder.textContent = t('selectPlaceholder');
+  placeholder.setAttribute('data-i18n', 'selectPlaceholder');
+  govSelect.appendChild(placeholder);
+
+  regData.governorates.filter(gov => gov.active !== false).forEach(gov => {
+    const el = document.createElement('option');
+    el.value = gov.key;
+    el.textContent = gov.label;
+    if (preserveSelection && gov.key === previousGov){
+      el.selected = true;
+      placeholder.selected = false;
+    }
+    govSelect.appendChild(el);
+  });
+}
+
+function populateCityOptions(preserveSelection){
+  const govKey = govSelect.value;
+  const previousCity = preserveSelection ? citySelect.value : "";
+  const gov = findGovernorate(govKey);
+  const options = gov ? gov.cities : [];
+
+  citySelect.innerHTML = "";
+
+  const placeholder = document.createElement('option');
+  placeholder.value = "";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  placeholder.textContent = t('selectPlaceholder');
+  placeholder.setAttribute('data-i18n', 'selectPlaceholder');
+  citySelect.appendChild(placeholder);
+
+  options.forEach(opt => {
+    const el = document.createElement('option');
+    el.value = opt.value;
+    el.textContent = opt.label;
+    if (preserveSelection && opt.value === previousCity){
+      el.selected = true;
+      placeholder.selected = false;
+    }
+    citySelect.appendChild(el);
+  });
+
+  citySelect.disabled = options.length === 0;
+}
+
+govSelect.addEventListener('change', () => populateCityOptions(false));
+
+function populateStageOptions(preserveSelection){
+  const previousStage = preserveSelection ? stageSelect.value : "";
+  stageSelect.innerHTML = "";
+
+  const placeholder = document.createElement('option');
+  placeholder.value = "";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  placeholder.textContent = t('selectPlaceholder');
+  placeholder.setAttribute('data-i18n', 'selectPlaceholder');
+  stageSelect.appendChild(placeholder);
+
+  regData.stages.forEach(stage => {
+    const el = document.createElement('option');
+    el.value = stage.key;
+    el.textContent = currentLang === 'ar' ? stage.labelAr : stage.labelEn;
+    if (preserveSelection && stage.key === previousStage){
+      el.selected = true;
+      placeholder.selected = false;
+    }
+    stageSelect.appendChild(el);
+  });
+}
+
+function populateGradeOptions(preserveSelection){
+  const stageValue = stageSelect.value;
+  const previousGrade = preserveSelection ? gradeSelect.value : "";
+  const stage = findStage(stageValue);
+  const options = stage ? stage.grades : [];
+
+  gradeSelect.innerHTML = "";
+
+  const placeholder = document.createElement('option');
+  placeholder.value = "";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  placeholder.textContent = t('selectPlaceholder');
+  placeholder.setAttribute('data-i18n', 'selectPlaceholder');
+  gradeSelect.appendChild(placeholder);
+
+  options.forEach(opt => {
+    const el = document.createElement('option');
+    el.value = opt.value;
+    el.textContent = currentLang === 'ar' ? opt.labelAr : opt.labelEn;
+    if (preserveSelection && opt.value === previousGrade){
+      el.selected = true;
+      placeholder.selected = false;
+    }
+    gradeSelect.appendChild(el);
+  });
+
+  gradeSelect.disabled = options.length === 0;
+}
+
+function populateGroupOptions(preserveSelection){
+  const stageValue = stageSelect.value;
+  const gradeValue = gradeSelect.value;
+  const previousGroup = preserveSelection ? groupSelect.value : "";
+  const grade = findGrade(stageValue, gradeValue);
+  const options = grade ? grade.groups : [];
+
+  groupSelect.innerHTML = "";
+
+  const placeholder = document.createElement('option');
+  placeholder.value = "";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  placeholder.textContent = t('selectPlaceholder');
+  placeholder.setAttribute('data-i18n', 'selectPlaceholder');
+  groupSelect.appendChild(placeholder);
+
+  options.forEach(opt => {
+    const el = document.createElement('option');
+    el.value = opt.value;
+    const dayText = currentLang === 'ar' ? opt.dayAr : opt.dayEn;
+    el.textContent = `${dayText} — ${opt.time}`;
+    if (preserveSelection && opt.value === previousGroup){
+      el.selected = true;
+      placeholder.selected = false;
+    }
+    groupSelect.appendChild(el);
+  });
+
+  // الصف اختير ومفيش مواعيد: نوضّح السبب ونمنع التسجيل من غير مجموعة
+  if (grade && !options.length) placeholder.textContent = currentLang === 'ar' ? 'لسه مفيش مواعيد للصف ده — ضيفها من «المجاميع والمواعيد»' : 'No times yet for this grade — add them in Groups & Times';
+  groupSelect.disabled = !grade;
+}
+
+stageSelect.addEventListener('change', () => {
+  populateGradeOptions(false);
+  populateGroupOptions(false);
+});
+gradeSelect.addEventListener('change', () => populateGroupOptions(false));
+
+function applyTranslations(){
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    if (el.tagName === 'OPTION' && (el.closest('#grade') || el.closest('#group'))) return;
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+    el.placeholder = t(el.dataset.i18nPh);
+  });
+  populateStageOptions(true);
+  populateGradeOptions(true);
+  populateGroupOptions(true);
+  populateGovernorateOptions(true);
+  populateCityOptions(true);
+}
+
+function setLanguage(lang){
+  currentLang = (lang === "ar") ? "ar" : "en";
+  localStorage.setItem("tn.regLang", currentLang);
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+  applyTranslations();
+}
+
+setLanguage(currentLang);
+populateStageOptions(false);
+populateGradeOptions(false);
+populateGroupOptions(false);
+populateGovernorateOptions(false);
+populateCityOptions(false);
+
+const REG_CONFIG_ROW = 'reg_form_data';
+
+async function pushRegDataToServer(data){
+  const { error } = await supa
+    .from('app_config')
+    .upsert({ key: REG_CONFIG_ROW, value: data, updated_at: new Date().toISOString() });
+  if (error) throw error;
+
+  try{
+    const groups = [];
+    (data.stages || []).forEach(st => (st.grades || []).forEach(gr => (gr.groups || []).forEach(g => groups.push(`${gr.labelAr}: ${g.dayAr} ${g.time}`))));
+    const who = (window.MILEX && MILEX.actor()) || { role:'teacher', name:'المدرس' };
+    await supa.from('audit_log').insert({ actor_role:who.role, actor:who.name, action:'config_save', details:{ groups } });
+  }catch(e){}
+}
+
+async function pullRegDataFromServer(){
+  try{
+    const { data, error } = await supa
+      .from('app_config').select('value').eq('key', REG_CONFIG_ROW).maybeSingle();
+    if (error || !data || !data.value || !Array.isArray(data.value.stages)) return;
+    const v = data.value;
+    if (!Array.isArray(v.governorates)) v.governorates = [];
+    const have = new Set(v.governorates.map(g => g.key));
+    DEFAULT_REG_DATA.governorates.forEach(d => {
+      if (!have.has(d.key)) v.governorates.push(JSON.parse(JSON.stringify(d)));
+    });
+    regData = v;
+    localStorage.setItem(REG_DATA_KEY, JSON.stringify(v));
+    if (window.location.hash !== '#admin'){
+      populateStageOptions(true);
+      populateGradeOptions(true);
+      populateGroupOptions(true);
+      populateGovernorateOptions(true);
+      populateCityOptions(true);
+    }
+  } catch(e){  }
+}
+setTimeout(pullRegDataFromServer, 0);   // بعد ما supa يتعرّف تحت، وإلا المواعيد مبتتحمّلش أول ما الصفحة تفتح
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') pullRegDataFromServer();
+});
+
+const SUPABASE_URL = "https://qrrytjsygvmxhywvzcnd.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFycnl0anN5Z3ZteGh5d3Z6Y25kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyNzY4MzYsImV4cCI6MjExMzg1MjgzNn0.TVU2puFylFzFm4i3wjY1x9P5wQJkbg15SOYZOAzfqKQ";
+const supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const GRADE_TABLE_MAP = {
+  Preparatory: {
+    "First Prep":  { attendance: "حضور_أولى_إعدادي", payment: "دفع_أولى_إعدادي" },
+    "Second Prep": { attendance: "حضور_تانية_إعدادي", payment: "دفع_تانية_إعدادي" },
+    "Third Prep":  { attendance: "حضور_تالتة_إعدادي", payment: "دفع_تالتة_إعدادي" }
+  },
+  Secondary: {
+    "First Grade":  { attendance: "حضور_أولى_ثانوي", payment: "دفع_أولى_ثانوي" },
+    "Second Grade": { attendance: "حضور_تانية_ثانوي", payment: "دفع_تانية_ثانوي" },
+    "Third Grade":  { attendance: "حضور_تالتة_ثانوي", payment: "دفع_تالتة_ثانوي" }
+  }
+};
+
+const ALL_ATTENDANCE_TABLES = Object.values(GRADE_TABLE_MAP)
+  .flatMap(stage => Object.values(stage).map(g => g.attendance));
+
+async function isPhoneAlreadyRegistered(studentPhone){
+  const checks = await Promise.all(
+    ALL_ATTENDANCE_TABLES.map(tableId =>
+      supa.from(tableId).select("id", { count: "exact", head: true }).eq("student_phone", studentPhone)
+    )
+  );
+  return checks.some(r => !r.error && (r.count ?? 0) > 0);
+}
+
+function generateQrCode(){
+  const random = Math.floor(100000 + Math.random() * 900000);
+  return `ST${random}`;
+}
+
+function buildQrUrl(qrCode){
+  return `https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=${encodeURIComponent(qrCode)}`;
+}
+
+const QR_LOGO_SRC = "data:image/png;base64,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";
+
+function loadImage(src, cors){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    if (cors) img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+async function buildQrWithLogo(qrCode){
+  if (typeof qrcode !== 'function') throw new Error('qrcode library not loaded');
+  const logoImg = await loadImage(QR_LOGO_SRC, false);
+
+  const qr = qrcode(3, 'H');
+  qr.addData(qrCode);
+  qr.make();
+  const count = qr.getModuleCount();
+  const quiet = 4;
+  const cell = Math.ceil(500 / (count + quiet * 2));
+  const size = cell * (count + quiet * 2);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#000000';
+  for (let r = 0; r < count; r++){
+    for (let c = 0; c < count; c++){
+      if (qr.isDark(r, c)) ctx.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
+    }
+  }
+
+  const logoSize = size * 0.23   /* أكبر من كده السكانر مش بيقرا الكود */;
+  const cx = size / 2, cy = size / 2;
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, logoSize / 2 + 7, 0, Math.PI * 2);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, logoSize / 2, 0, Math.PI * 2);
+  ctx.clip();
+  const crop = logoImg.width * 0.055;
+  ctx.drawImage(logoImg, crop, crop, logoImg.width - crop * 2, logoImg.height - crop * 2,
+                cx - logoSize / 2, cy - logoSize / 2, logoSize, logoSize);
+  ctx.restore();
+
+  return canvas.toDataURL('image/png');
+}
+
+// كود مش مستخدم مع أي طالب تاني في كل الصفوف
+async function uniqueQrCode(){
+  for (let i = 0; i < 6; i++){
+    const code = generateQrCode();
+    const checks = await Promise.all(ALL_ATTENDANCE_TABLES.map(id =>
+      supa.from(id).select("id", { count: "exact", head: true }).eq("qr_code", code)));
+    if (!checks.some(r => (r.count ?? 0) > 0)) return code;
+  }
+  throw new Error('qr_collision');
+}
+
+async function registerStudent(payload){
+  const tables = GRADE_TABLE_MAP[payload.educationalStage]?.[payload.grade];
+  if (!tables) throw new Error(t('errGeneric'));
+
+  const createdAt = new Date().toISOString().split('T')[0];
+
+  const qr_code = await uniqueQrCode();
+  const qrUrl = buildQrUrl(qr_code);
+  const { data: inserted, error: insertErr } = await supa
+    .from(tables.attendance)
+    .insert({
+      full_name: payload.fullName,
+      student_phone: payload.studentPhone,
+      parent_phone: payload.parentPhone,
+      created_at: createdAt,
+      city: payload.city,
+      group_name: payload.group
+    })
+    .select()
+    .single();
+  if (insertErr) throw insertErr;
+
+  try{
+    const { error: updateErr } = await supa
+      .from(tables.attendance)
+      .update({ qr_code, qr_url: qrUrl })
+      .eq('id', inserted.id);
+    if (updateErr) throw updateErr;
+
+    const { error: paymentErr } = await supa
+      .from(tables.payment)
+      .insert({ qr_code, full_name: payload.fullName, created_at: createdAt });
+    if (paymentErr) throw paymentErr;
+  } catch(err){
+    // خطوة فشلت: نلغي التسجيل كله عشان الطالب مايبقاش متسجل نص تسجيل ورقمه "مستخدم"
+    await supa.from(tables.attendance).delete().eq('id', inserted.id);
+    throw err;
+  }
+
+  return { id: inserted.id, full_name: payload.fullName, qrUrl, qrCode: qr_code };
+}
+
+const phoneRegex = /^01[0-9]{9}$/;
+
+const form = document.getElementById('regForm');
+const submitBtn = document.getElementById('submitBtn');
+const statusEl = document.getElementById('status');
+const successView = document.getElementById('successView');
+const titleWrap = document.querySelector('.title-wrap');
+const subtitle = document.querySelector('.subtitle');
+const qrWrap = document.getElementById('qrWrap');
+const qrImage = document.getElementById('qrImage');
+const qrDownload = document.getElementById('qrDownload');
+const qrPrint = document.getElementById('qrPrint');
+
+qrPrint.addEventListener('click', () => window.print());
+
+qrDownload.addEventListener('click', async (e) => {
+  e.preventDefault();
+  const src = qrImage.src;
+  if (!src) return;
+  try{
+    const blob = await (await fetch(src)).blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'student-qr.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  } catch(err){
+    window.open(src, '_blank');
+  }
+});
+
+function setupPhoneField(inputId, fieldId){
+  const input = document.getElementById(inputId);
+  const field = document.getElementById(fieldId);
+  input.addEventListener('input', () => {
+    input.value = input.value.replace(/[^0-9]/g, '').slice(0, 11);
+  });
+  function validate(){
+    const valid = phoneRegex.test(input.value);
+    field.classList.toggle('has-error', !valid);
+    input.classList.toggle('invalid', !valid);
+    return valid;
+  }
+  input.addEventListener('blur', validate);
+  return validate;
+}
+
+const validateStudentPhone = setupPhoneField('studentPhone', 'studentPhoneField');
+const validateParentPhone = setupPhoneField('parentPhone', 'parentPhoneField');
+
+const nameRegex = /^[A-Za-z\u0600-\u06FF\s]+$/;
+const nameInput = document.getElementById('fullName');
+const nameField = document.getElementById('fullNameField');
+
+nameInput.addEventListener('input', () => {
+  nameInput.value = nameInput.value.replace(/[^A-Za-z\u0600-\u06FF\s]/g, '');
+});
+
+function validateFullName(){
+  const valid = nameRegex.test(nameInput.value.trim()) && nameInput.value.trim().length > 0;
+  nameField.classList.toggle('has-error', !valid);
+  nameInput.classList.toggle('invalid', !valid);
+  return valid;
+}
+nameInput.addEventListener('blur', validateFullName);
+
+async function extractErrorMessage(res){
+  let rawText = '';
+  try{
+    rawText = await res.text();
+  } catch(e){
+    return t('errGeneric');
+  }
+
+  if (rawText){
+    try{
+      const data = JSON.parse(rawText);
+      const msg = data.message || data.error || data.msg || data.detail;
+      if (msg) return msg;
+    } catch(e){
+      return rawText.trim().slice(0, 200);
+    }
+  }
+
+  return res.statusText
+    ? `Submission failed: ${res.statusText}`
+    : t('errGeneric');
+}
+
+document.getElementById('qrCopy').addEventListener('click', async () => {
+  const code = document.getElementById('qrCodeText').textContent.trim();
+  const btn = document.getElementById('qrCopy');
+  try{ await navigator.clipboard.writeText(code); }
+  catch(e){
+    const r = document.createRange(); r.selectNodeContents(document.getElementById('qrCodeText'));
+    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    try{ document.execCommand('copy'); }catch(_){}
+  }
+  btn.textContent = t('qrCopied');
+  setTimeout(() => { btn.textContent = t('qrCopy'); }, 1800);
+});
+
+function resolveQrSrc(qrValue){
+  if (!qrValue || typeof qrValue !== 'string') return null;
+  const val = qrValue.trim();
+  if (!val) return null;
+  if (val.startsWith('data:image')) return val;
+  if (val.startsWith('http://') || val.startsWith('https://')) return val;
+  return `data:image/png;base64,${val}`;
+}
+
+function showQr(qrValue, codeText){
+  const src = resolveQrSrc(qrValue);
+  if (!src){
+    qrWrap.style.display = 'none';
+    return;
+  }
+  const codeBox = document.getElementById('qrCodeBox');
+  if (codeText){
+    document.getElementById('qrCodeText').textContent = codeText;
+    codeBox.style.display = 'block';
+  } else {
+    codeBox.style.display = 'none';
+  }
+  qrImage.src = src;
+  qrDownload.href = src;
+  qrWrap.style.display = 'block';
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  statusEl.className = 'status';
+  statusEl.textContent = '';
+
+  const nameOk = validateFullName();
+  const studentOk = validateStudentPhone();
+  const parentOk = validateParentPhone();
+
+  if (!form.checkValidity() || !nameOk || !studentOk || !parentOk){
+    form.reportValidity();
+    return;
+  }
+
+  const payload = {
+    fullName: document.getElementById('fullName').value.trim(),
+    studentPhone: document.getElementById('studentPhone').value.trim(),
+    parentPhone: document.getElementById('parentPhone').value.trim(),
+    governorate: getGovernorateLabel(govSelect.value),
+    city: getCityLabel(govSelect.value, citySelect.value),
+    educationalStage: document.getElementById('stage').value,
+    grade: document.getElementById('grade').value,
+    group: getGroupLabel(document.getElementById('group').value)
+  };
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = t('submitting');
+
+  try{
+    const alreadyRegistered = await isPhoneAlreadyRegistered(payload.studentPhone);
+    if (alreadyRegistered){
+      statusEl.textContent = t('errPhoneRegistered');
+      statusEl.className = 'status failure';
+      submitBtn.disabled = false;
+      submitBtn.textContent = t('btnSubmit');
+      return;
+    }
+
+    const result = await registerStudent(payload);
+
+    let qrSrc = result.qrUrl;
+    try{
+      qrSrc = await buildQrWithLogo(result.qrCode);
+    } catch(logoErr){
+      console.warn('QR logo failed, showing plain QR', logoErr);
+    }
+    showQr(qrSrc, result.qrCode);
+    form.style.display = 'none';
+    titleWrap.style.display = 'none';
+    subtitle.style.display = 'none';
+    successView.style.display = 'block';
+  } catch(err){
+    console.error(err);
+    statusEl.textContent = t('errGeneric');
+    statusEl.className = 'status failure';
+    submitBtn.disabled = false;
+    submitBtn.textContent = t('btnSubmit');
+  }
+});
+
+const cardEl = document.querySelector('.card');
+const adminOverlay = document.getElementById('adminOverlay');
+const adminGate = document.getElementById('adminGate');
+const adminPanel = document.getElementById('adminPanel');
+const adminPasswordInput = document.getElementById('adminPasswordInput');
+const adminGateError = document.getElementById('adminGateError');
+const stagesContainer = document.getElementById('stagesContainer');
+const govsContainer = document.getElementById('govsContainer');
+const adminGovSelect = document.getElementById('adminGovSelect');
+const govVisibilityList = document.getElementById('govVisibilityList');
+const adminStatus = document.getElementById('adminStatus');
+
+let adminDraft = null;
+let adminUnlocked = false;
+let selectedGovKey = null;
+
+function showAdminStatus(msg, isError){
+  adminStatus.textContent = msg;
+  adminStatus.className = 'admin-status ' + (isError ? 'show-error' : 'show-success');
+  setTimeout(() => { adminStatus.className = 'admin-status'; }, 3000);
+}
+
+function renderGovVisibilityList(){
+  govVisibilityList.innerHTML = '';
+
+  adminDraft.governorates.forEach(gov => {
+    const isVisible = gov.active !== false;
+    const row = document.createElement('div');
+    row.className = 'gov-toggle-row' + (isVisible ? '' : ' is-hidden');
+
+    const checkboxId = 'govvis-' + gov.key;
+    row.innerHTML = `
+      <input type="checkbox" id="${checkboxId}" ${isVisible ? 'checked' : ''}>
+      <label for="${checkboxId}">${escapeAttr(gov.label || '(بدون اسم)')}</label>
+    `;
+    row.querySelector('input').addEventListener('change', e => {
+      gov.active = e.target.checked;
+      row.classList.toggle('is-hidden', !e.target.checked);
+    });
+
+    govVisibilityList.appendChild(row);
+  });
+}
+
+document.getElementById('govShowAllBtn').addEventListener('click', () => {
+  adminDraft.governorates.forEach(gov => { gov.active = true; });
+  renderGovVisibilityList();
+});
+document.getElementById('govHideAllBtn').addEventListener('click', () => {
+  adminDraft.governorates.forEach(gov => { gov.active = false; });
+  renderGovVisibilityList();
+});
+
+function renderAdminPanel(){
+  stagesContainer.innerHTML = '';
+
+  adminDraft.stages.forEach((stage, stageIdx) => {
+    const stageBlock = document.createElement('div');
+    stageBlock.className = 'stage-block';
+
+    const head = document.createElement('div');
+    head.className = 'stage-block-head';
+    head.innerHTML = `
+      <input type="text" class="stage-ar" value="${escapeAttr(stage.labelAr)}" placeholder="اسم المرحلة الدراسية">
+      <button type="button" class="btn-x" title="حذف المرحلة">✕</button>
+    `;
+    head.querySelector('.stage-ar').addEventListener('input', e => { stage.labelAr = e.target.value; stage.labelEn = e.target.value; });
+    head.querySelector('.btn-x').addEventListener('click', () => {
+      if (confirm('تحذف المرحلة دي وكل السنين والمجاميع اللي جواها؟')){
+        adminDraft.stages.splice(stageIdx, 1);
+        renderAdminPanel();
+      }
+    });
+    stageBlock.appendChild(head);
+
+    stage.grades.forEach((grade, gradeIdx) => {
+      const gradeBlock = document.createElement('div');
+      gradeBlock.className = 'grade-block';
+
+      const gHead = document.createElement('div');
+      gHead.className = 'grade-block-head';
+      gHead.innerHTML = `
+        <input type="text" class="grade-ar" value="${escapeAttr(grade.labelAr)}" placeholder="اسم السنة الدراسية">
+        <button type="button" class="btn-x" title="حذف السنة الدراسية">✕</button>
+      `;
+      gHead.querySelector('.grade-ar').addEventListener('input', e => { grade.labelAr = e.target.value; grade.labelEn = e.target.value; });
+      gHead.querySelector('.btn-x').addEventListener('click', () => {
+        if (confirm('تحذف السنة الدراسية دي وكل المجاميع اللي جواها؟')){
+          stage.grades.splice(gradeIdx, 1);
+          renderAdminPanel();
+        }
+      });
+      gradeBlock.appendChild(gHead);
+
+      grade.groups.forEach((group, groupIdx) => {
+        const row = document.createElement('div');
+        row.className = 'group-row';
+        row.innerHTML = `
+          <span class="field-tag">اليوم</span><input type="text" class="g-dayar" value="${escapeAttr(group.dayAr)}" placeholder="سبت وتلات">
+          <span class="field-tag">الوقت</span><input type="text" class="g-time" value="${escapeAttr(group.time)}" placeholder="5:00">
+          <button type="button" class="btn-x" title="حذف المجموعة">✕</button>
+        `;
+        row.querySelector('.g-dayar').addEventListener('input', e => { group.dayAr = e.target.value; group.dayEn = e.target.value; });
+        const timeInput = row.querySelector('.g-time');
+        timeInput.addEventListener('input', e => { group.time = e.target.value; });
+        timeInput.addEventListener('blur', e => {
+          const normalized = normalizeTimeValue(e.target.value);
+          e.target.value = normalized;
+          group.time = normalized;
+        });
+        row.querySelector('.btn-x').addEventListener('click', () => {
+          grade.groups.splice(groupIdx, 1);
+          renderAdminPanel();
+        });
+        gradeBlock.appendChild(row);
+      });
+
+      const addGroupBtn = document.createElement('button');
+      addGroupBtn.type = 'button';
+      addGroupBtn.className = 'btn-add-inline';
+      addGroupBtn.textContent = '+ إضافة مجموعة';
+      addGroupBtn.addEventListener('click', () => {
+        grade.groups.push({ value: makeSlug('grp'), dayEn: '', dayAr: '', time: '' });
+        renderAdminPanel();
+      });
+      gradeBlock.appendChild(addGroupBtn);
+
+      stageBlock.appendChild(gradeBlock);
+    });
+
+    const addGradeBtn = document.createElement('button');
+    addGradeBtn.type = 'button';
+    addGradeBtn.className = 'btn-add-inline';
+    addGradeBtn.textContent = '+ إضافة سنة دراسية';
+    addGradeBtn.addEventListener('click', () => {
+      stage.grades.push({ value: makeSlug('grd'), labelEn: '', labelAr: '', groups: [] });
+      renderAdminPanel();
+    });
+    stageBlock.appendChild(addGradeBtn);
+
+    stagesContainer.appendChild(stageBlock);
+  });
+
+  renderGovVisibilityList();
+  renderGovSection();
+}
+
+function renderGovSection(){
+  adminGovSelect.innerHTML = '';
+
+  if (adminDraft.governorates.length === 0){
+    const opt = document.createElement('option');
+    opt.value = '';
+    opt.textContent = 'لا توجد محافظات مضافة';
+    adminGovSelect.appendChild(opt);
+    govsContainer.innerHTML = '';
+    return;
+  }
+
+  if (!selectedGovKey || !adminDraft.governorates.some(g => g.key === selectedGovKey)){
+    selectedGovKey = adminDraft.governorates[0].key;
+  }
+
+  adminDraft.governorates.forEach(gov => {
+    const opt = document.createElement('option');
+    opt.value = gov.key;
+    opt.textContent = gov.label || '(بدون اسم)';
+    if (gov.key === selectedGovKey) opt.selected = true;
+    adminGovSelect.appendChild(opt);
+  });
+
+  govsContainer.innerHTML = '';
+
+  const govIdx = adminDraft.governorates.findIndex(g => g.key === selectedGovKey);
+  const gov = adminDraft.governorates[govIdx];
+  if (!gov) return;
+
+  const govBlock = document.createElement('div');
+  govBlock.className = 'stage-block';
+
+  const gHead = document.createElement('div');
+  gHead.className = 'stage-block-head';
+  gHead.innerHTML = `
+    <input type="text" class="gov-label" value="${escapeAttr(gov.label)}" placeholder="اسم المحافظة">
+    <button type="button" class="btn-x" title="حذف المحافظة">✕</button>
+  `;
+  gHead.querySelector('.gov-label').addEventListener('input', e => {
+    gov.label = e.target.value;
+    const opt = Array.from(adminGovSelect.options).find(o => o.value === gov.key);
+    if (opt) opt.textContent = gov.label || '(بدون اسم)';
+    renderGovVisibilityList();
+  });
+  gHead.querySelector('.btn-x').addEventListener('click', () => {
+    if (confirm('تحذف المحافظة دي وكل المدن اللي جواها؟')){
+      adminDraft.governorates.splice(govIdx, 1);
+      selectedGovKey = null;
+      renderGovVisibilityList();
+      renderGovSection();
+    }
+  });
+  govBlock.appendChild(gHead);
+
+  gov.cities.forEach((city, cityIdx) => {
+    const row = document.createElement('div');
+    row.className = 'city-row';
+    row.innerHTML = `
+      <input type="text" class="city-label" value="${escapeAttr(city.label)}" placeholder="اسم المدينة أو المركز أو القرية">
+      <button type="button" class="btn-x" title="حذف المدينة">✕</button>
+    `;
+    row.querySelector('.city-label').addEventListener('input', e => { city.label = e.target.value; });
+    row.querySelector('.btn-x').addEventListener('click', () => {
+      gov.cities.splice(cityIdx, 1);
+      renderGovSection();
+    });
+    govBlock.appendChild(row);
+  });
+
+  const addCityBtn = document.createElement('button');
+  addCityBtn.type = 'button';
+  addCityBtn.className = 'btn-add-inline';
+  addCityBtn.textContent = '+ إضافة مدينة أو قرية';
+  addCityBtn.addEventListener('click', () => {
+    gov.cities.push({ value: makeSlug('city'), label: 'مدينة جديدة' });
+    renderGovSection();
+  });
+  govBlock.appendChild(addCityBtn);
+
+  govsContainer.appendChild(govBlock);
+}
+
+adminGovSelect.addEventListener('change', () => {
+  selectedGovKey = adminGovSelect.value;
+  renderGovSection();
+});
+
+function escapeAttr(str){
+  return MILEX.esc(str);
+}
+
+function openAdminPanel(){
+  adminDraft = JSON.parse(JSON.stringify(regData));
+  renderAdminPanel();
+  adminGate.style.display = 'none';
+  adminPanel.style.display = 'block';
+}
+
+document.getElementById('adminGateBtn').addEventListener('click', () => {
+  if (adminPasswordInput.value === getAdminPassword()){
+    adminUnlocked = true;
+    adminGateError.style.display = 'none';
+    pullRegDataFromServer().then(openAdminPanel);
+  } else {
+    adminGateError.style.display = 'block';
+  }
+});
+adminPasswordInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter'){ e.preventDefault(); document.getElementById('adminGateBtn').click(); }
+});
+
+document.getElementById('addStageBtn').addEventListener('click', () => {
+  adminDraft.stages.push({ key: makeSlug('stage'), labelEn: '', labelAr: '', grades: [] });
+  renderAdminPanel();
+});
+
+document.getElementById('addGovBtn').addEventListener('click', () => {
+  const newGov = { key: makeSlug('gov'), label: 'محافظة جديدة', cities: [], active: true };
+  adminDraft.governorates.push(newGov);
+  selectedGovKey = newGov.key;
+  renderAdminPanel();
+  govsContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+
+document.getElementById('saveDataBtn').addEventListener('click', async () => {
+
+  let removedCount = 0;
+
+  adminDraft.stages.forEach(stage => {
+    stage.grades.forEach(grade => {
+      const before = grade.groups.length;
+      grade.groups = grade.groups.filter(g => g.dayAr.trim() || g.dayEn.trim() || g.time.trim());
+      removedCount += before - grade.groups.length;
+    });
+    const beforeGrades = stage.grades.length;
+    stage.grades = stage.grades.filter(g => g.labelEn.trim() || g.labelAr.trim());
+    removedCount += beforeGrades - stage.grades.length;
+  });
+  const beforeStages = adminDraft.stages.length;
+  adminDraft.stages = adminDraft.stages.filter(s => s.labelEn.trim() || s.labelAr.trim());
+  removedCount += beforeStages - adminDraft.stages.length;
+
+  adminDraft.governorates.forEach(gov => {
+    const before = gov.cities.length;
+    gov.cities = gov.cities.filter(c => c.label.trim());
+    removedCount += before - gov.cities.length;
+  });
+  const beforeGovs = adminDraft.governorates.length;
+  adminDraft.governorates = adminDraft.governorates.filter(g => g.label.trim());
+  removedCount += beforeGovs - adminDraft.governorates.length;
+
+  if (!adminDraft.governorates.some(g => g.key === selectedGovKey)){
+    selectedGovKey = adminDraft.governorates.length ? adminDraft.governorates[0].key : null;
+  }
+
+  regData = adminDraft;
+  renderAdminPanel();
+  try{
+    await saveRegData(regData);
+    showAdminStatus(removedCount > 0 ? 'اتحفظ بنجاح ✓ (اتمسحت عناصر فاضية ماكانتش متسماة)' : 'اتحفظ بنجاح ✓ (ظاهر في الاسكانر كمان)', false);
+  } catch(e){
+    console.error(e);
+    showAdminStatus('اتحفظ على الجهاز ده بس — فشل الحفظ على السيرفر (اتأكد من جدول app_config)', true);
+  }
+});
+
+document.getElementById('resetDataBtn').addEventListener('click', async () => {
+  if (confirm('هيرجع كل حاجة زي ما كانت الأول (المجاميع والسنين اللي اتضافت هتتمسح). تكمل؟')){
+    regData = JSON.parse(JSON.stringify(DEFAULT_REG_DATA));
+    adminDraft = JSON.parse(JSON.stringify(regData));
+    renderAdminPanel();
+    try{ await saveRegData(regData); showAdminStatus('رجع للإعدادات الافتراضية', false); }
+    catch(e){ showAdminStatus('رجع محلياً بس — فشل الحفظ على السيرفر', true); }
+  }
+});
+
+document.getElementById('changePasswordBtn').addEventListener('click', () => {
+  const newPw = document.getElementById('newPasswordInput').value.trim();
+  if (!newPw){
+    showAdminStatus('اكتب باسورد جديد الأول', true);
+    return;
+  }
+  localStorage.setItem(ADMIN_PASSWORD_KEY, newPw);
+  document.getElementById('newPasswordInput').value = '';
+  showAdminStatus('اتغير الباسورد بنجاح ✓', false);
+});
+
+function goHome(){
+  window.location.hash = '';
+}
+document.getElementById('adminBackFromGate').addEventListener('click', e => { e.preventDefault(); goHome(); });
+document.getElementById('adminBackTop').addEventListener('click', e => { e.preventDefault(); goHome(); });
+
+function routeByHash(){
+  if (window.location.hash === '#admin' && MILEX.can('groups')){
+    cardEl.style.display = 'none';
+    adminOverlay.style.display = 'block';
+    adminPasswordInput.value = '';
+    if (adminUnlocked){
+      openAdminPanel();
+    } else {
+      adminGate.style.display = 'block';
+      adminPanel.style.display = 'none';
+      adminGateError.style.display = 'none';
+      setTimeout(() => { adminPasswordInput.value = ''; adminPasswordInput.focus(); }, 50);
+    }
+  } else {
+    adminOverlay.style.display = 'none';
+    cardEl.style.display = 'block';
+
+    regData = loadRegData();
+    populateStageOptions(true);
+    populateGradeOptions(true);
+    populateGroupOptions(true);
+    populateGovernorateOptions(true);
+    populateCityOptions(true);
+  }
+}
+
+window.addEventListener('hashchange', routeByHash);
+routeByHash();
+
+</script>
+
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+</script>
+<script src="milex-copilot.js" defer></script>
+</body>
+</html>
