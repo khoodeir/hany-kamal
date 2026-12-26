@@ -166,7 +166,8 @@
   .fin-stats .due b{ color:var(--gold); }
   .fin-bar{ height:8px; border-radius:8px; background:var(--gold-soft); overflow:hidden; }
   .fin-bar i{ display:block; height:100%; width:0; border-radius:8px; background:#2E7D32; }
-  @media (max-width:760px){ .fin-panel{ flex-basis:100%; padding:18px 14px; } .fin-stats b{ font-size:19px; } }
+  /* ملخص المالية للكمبيوتر بس (الموبايل بالطول أو بالعرض: كارت الإيصالات لوحده) */
+  @media (max-width:760px), (pointer:coarse) and (max-height:500px){ .fin-panel{ display:none !important; } }
   @media (max-width:760px){ .hub-section{ margin-bottom:26px; } .hub-section .hub-grid{ justify-content:center; } }
 
   .role-card{
@@ -1251,6 +1252,7 @@
     document.querySelectorAll('[data-fin="bar"]').forEach(el => el.style.width = (f.paid + f.unpaid ? Math.round(f.paid / (f.paid + f.unpaid) * 100) : 0) + '%');
   }
   async function loadFinance(){
+    if(matchMedia('(max-width:760px), (pointer:coarse) and (max-height:500px)').matches) return;   // مخفي في الموبايل: مانحمّلش أرقامه
     try{ const c = JSON.parse(sessionStorage.getItem('tn.fin') || 'null'); if(c) paintFinance(c); }catch(e){}
     const d = new Date(), grades = Object.values(MILEX.GRADES);
     const count = async mk => { const rs = await Promise.all(grades.map(g => mk(supa.from(g.pay).select('qr_code', { count:'exact', head:true })))); const bad = rs.find(r => r.error); if(bad) throw bad.error; return rs.reduce((a, r) => a + (r.count || 0), 0); };
