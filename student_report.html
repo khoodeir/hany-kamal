@@ -133,6 +133,7 @@
     const mine = c.hasLog ? c.log.filter(r => String(r.qr_code) === s.qr) : [];
     const pDates = [...new Set(mine.filter(r => r.status === 'present').map(r => r.log_date))].sort();
     const aDates = [...new Set(mine.filter(r => r.status === 'absent').map(r => r.log_date))].sort();
+    const eDates = [...new Set(mine.filter(r => r.status === 'excused').map(r => r.log_date))].sort();   // غياب اتعوّض في مجموعة تانية
     const present = c.hasLog ? pDates.length : s.att, absent = c.hasLog ? aDates.length : s.abs;
     const rate = (present + absent) ? Math.round(present / (present + absent) * 100) : null;
     const pay = (c.pays || []).filter(r => String(r.qr_code) === s.qr && monthMatches(r, c.Y, c.M));
@@ -155,7 +156,7 @@
       <div class="info"><div><span>الطالب: </span><b>${esc(s.name)}</b></div><div><span>الصف: </span><b>${esc(s.gradeAr)}</b></div>
         <div><span>المجموعة: </span><b>${esc(s.group || '—')}</b></div><div><span>الكود: </span><b><bdi>${esc(s.qr)}</bdi></b></div></div>
       <div class="k3"><div><b>${present}</b><span>حضور</span></div><div><b>${absent}</b><span>غياب</span></div><div><b>${rate != null ? rate + '%' : '—'}</b><span>نسبة الحضور</span></div></div>
-      ${c.hasLog ? `<h3>أيام الحضور والغياب</h3><div class="dates">${dateChips(pDates,'p')}${dateChips(aDates,'a')}</div>` : ''}
+      ${c.hasLog ? `<h3>أيام الحضور والغياب</h3><div class="dates">${dateChips(pDates,'p')}${dateChips(aDates,'a')}</div>${eDates.length ? `<div style="font-size:12px;margin-top:6px">غياب اتعوّض في مجموعة تانية (مش محسوب): ${eDates.map(d => esc(MX.fmtDate(d).slice(0,5))).join('، ')}</div>` : ''}` : ''}
       <h3>الامتحانات والدرجات${exAvg != null ? ` — المتوسط ${exAvg}%` : ''}</h3>
       ${exRows.length ? `<table><tr><th>الامتحان</th><th>الدرجة</th><th>النسبة</th><th>متوسط المجموعة</th></tr>${exRows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.v != null ? r.v + (r.max ? ' / ' + r.max : '') : 'لم تُرصد'}</td><td>${r.pct != null ? r.pct + '%' : '—'}</td><td>${r.avg != null ? (Math.round(r.avg * 10) / 10) : '—'}</td></tr>`).join('')}</table>` : '<div style="color:#a09595;font-size:13px">لا توجد امتحانات في هذا الشهر</div>'}
       <h3>المدفوعات</h3>

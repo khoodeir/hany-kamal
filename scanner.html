@@ -1869,6 +1869,7 @@
           </div>
         </div>
         ${statsHtml}
+        ${(kind === "attendance" && s.other_group) ? `<div class="result-sub" style="text-align:center;font-weight:700;margin:8px 0">🔁 ${currentLang === 'ar' ? 'مجموعته الأصلية: ' : 'Own group: '}${escH(s.other_group)}${s.excused > 0 ? (currentLang === 'ar' ? ' — اتشال غياب الأسبوع ده' : ' — this week\'s absence removed') : ''}</div>` : ""}
         ${(kind === "payment" && extra && extra.qr && window.MILEX && MILEX.can('payments')) ? `<a class="next-scan-btn" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px" target="_blank" rel="noopener" href="receipts.html?grade=${encodeURIComponent(currentGrade)}&qr=${encodeURIComponent(extra.qr)}&latest=1">🧾 إيصال الدفع</a>` : ""}
         <button type="button" class="next-scan-btn" onclick="scanNext()">📷 ${t('next_scan_btn')}</button>
         <div class="auto-resume-note" id="autoResumeNote"></div>
@@ -1983,7 +1984,7 @@
   function callScanRpc(item){
     return item.mode === "payment"
       ? supabaseClient.rpc('fn_scan_payment', { p_grade: item.grade, p_qr: item.qr, p_amount: Number(item.amount), p_month: item.month })
-      : supabaseClient.rpc('fn_scan_attendance', { p_grade: item.grade, p_qr: item.qr });
+      : supabaseClient.rpc('fn_scan_attendance', { p_grade: item.grade, p_qr: item.qr, p_group: item.group || null });
   }
 
   const REJ_KEY = "tn.scannerOfflineRejected";
@@ -2113,7 +2114,8 @@
           })
         : await supabaseClient.rpc('fn_scan_attendance', {
             p_grade: currentGrade,
-            p_qr: decodedText
+            p_qr: decodedText,
+            p_group: currentGroup || null
           });
 
       sending = false;

@@ -78,7 +78,7 @@ function init(){
   if(window.Chart){
     var C=Chart.defaults;
     C.font.family="'Cairo','Inter',sans-serif";C.color='#6B6060';
-    C.animation={duration:1000,easing:'easeOutQuart'};
+    Object.assign(C.animation,{duration:1000,easing:'easeOutQuart'});   /* تعديل مش استبدال: الاستبدال بيشيل type فالرسم بيقف والقيم مابتظهرش مع الماوس */
     C.plugins.legend.labels.usePointStyle=true;C.plugins.legend.labels.boxWidth=8;
     var tt=C.plugins.tooltip;tt.backgroundColor='#1C0E0E';tt.titleColor='#F80606';tt.bodyColor='#fff';tt.padding=11;tt.cornerRadius=10;tt.displayColors=true;tt.boxPadding=4;
     C.elements.bar.borderRadius=6;C.elements.line.borderWidth=2.5;

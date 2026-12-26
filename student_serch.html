@@ -1087,7 +1087,7 @@
           },
           scales: {
             y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%", font: { size: 10 }, color: colors.tick }, grid: { color: colors.grid } },
-            x: { ticks: { font: { size: 10 }, color: colors.tick }, grid: { display: false } }
+            x: { ticks: { maxRotation: 0, autoSkipPadding: 8, callback(v){ return MILEX.wrapLabel(this.getLabelForValue(v)); }, font: { size: 10 }, color: colors.tick }, grid: { display: false } }
           }
         }
       });

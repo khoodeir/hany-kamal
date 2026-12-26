@@ -1180,7 +1180,7 @@ function init(){
   if(window.Chart){
     var C=Chart.defaults;
     C.font.family="'Cairo','Inter',sans-serif";C.color='#6B6060';
-    C.animation={duration:1000,easing:'easeOutQuart'};
+    Object.assign(C.animation,{duration:1000,easing:'easeOutQuart'});   /* تعديل مش استبدال: الاستبدال بيشيل type فالرسم بيقف والقيم مابتظهرش مع الماوس */
     C.plugins.legend.labels.usePointStyle=true;C.plugins.legend.labels.boxWidth=8;
     var tt=C.plugins.tooltip;tt.backgroundColor='#1C0E0E';tt.titleColor='#F80606';tt.bodyColor='#fff';tt.padding=11;tt.cornerRadius=10;tt.displayColors=true;tt.boxPadding=4;
     C.elements.bar.borderRadius=6;C.elements.line.borderWidth=2.5;
@@ -2834,6 +2834,8 @@ function goBack(){ milexBack(); }
 
   function destroyChart(key){ if(charts[key]){ charts[key].destroy(); charts[key] = null; } }
   function destroyChartSafe(key){ if(typeof charts !== 'undefined' && charts[key]){ charts[key].destroy(); charts[key] = null; } }
+  // القيمة تظهر أول ما الماوس (أو الصباع) يبقى فوق عمود العنصر، حتى لو قيمته صفر ومفيش عمود مرسوم
+  if(typeof Chart !== "undefined") ["bar", "line"].forEach(k => { Chart.overrides[k] = Object.assign(Chart.overrides[k] || {}, { interaction: { mode: "index", intersect: false } }); });
   const chartLibReady = () => typeof Chart !== "undefined";
 
   function renderAttendanceByGradeChart(students){
@@ -2885,7 +2887,7 @@ function goBack(){ milexBack(); }
     charts.pay = new Chart(canvas, {
       type: "doughnut",
       data: {
-        labels: ["Paid", "Unpaid"],
+        labels: currentLang === "ar" ? ["دفعوا", "مدفعوش"] : ["Paid", "Unpaid"],
         datasets: [{
           data: [paidCount, unpaidCount],
            backgroundColor: ["rgba(46,125,50,0.80)", "rgba(200,13,13,0.80)"],
@@ -2894,7 +2896,7 @@ function goBack(){ milexBack(); }
       },
       options: {
         maintainAspectRatio: false, cutout: "68%",
-        plugins: { legend: { position: "bottom", labels: { font: { family: "Inter", size: 12 }, padding: 14 } } }
+        plugins: { legend: { position: "bottom", labels: { font: { family: "Inter", size: 12 }, padding: 14 } }, tooltip: { callbacks: { label: c => { const all = c.dataset.data.reduce((a, b) => a + b, 0); return ` ${currentLang === 'ar' ? 'عدد الطلاب' : 'Students'}: ${c.raw} (${all ? Math.round(c.raw / all * 100) : 0}%)`; } } } }
       }
     });
   }
@@ -2914,10 +2916,10 @@ function goBack(){ milexBack(); }
     if(currentGrade === "all"){
       const maxLen = Math.max(0, ...gradesShown.map(g => (data[g] || []).length));
       const labels = Array.from({ length: maxLen }, (_, i) => {
-        for(const g of gradesShown){
-          const ex = (data[g] || [])[i];
-          if(ex && ex.name) return ex.name;
-        }
+        const names = [...new Set(gradesShown.map(g => ((data[g] || [])[i] || {}).name).filter(Boolean))];
+        if(names.length === 1) return names[0];
+        const heads = [...new Set(names.map(n => n.split(/\s+[—–-]\s+/)[0]))];
+        if(heads.length === 1) return heads[0];
         return `Exam ${i + 1}`;
       });
 
@@ -2945,7 +2947,7 @@ function goBack(){ milexBack(); }
           },
           scales: {
             y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%", font: { size: 10 } }, grid: { color: "rgba(200,13,13,0.05)" } },
-            x: { ticks: { font: { size: 10 } }, grid: { display: false } }
+            x: { ticks: { maxRotation: 0, autoSkipPadding: 8, callback(v){ return MILEX.wrapLabel(this.getLabelForValue(v)); }, font: { size: 10 } }, grid: { display: false } }
           }
         }
       });
@@ -2967,7 +2969,7 @@ function goBack(){ milexBack(); }
           plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.raw}%` } } },
           scales: {
             y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%", font: { size: 10 } }, grid: { color: "rgba(200,13,13,0.05)" } },
-            x: { ticks: { font: { size: 10 } }, grid: { display: false } }
+            x: { ticks: { maxRotation: 0, autoSkipPadding: 8, callback(v){ return MILEX.wrapLabel(this.getLabelForValue(v)); }, font: { size: 10 } }, grid: { display: false } }
           }
         }
       });
@@ -3068,12 +3070,13 @@ function goBack(){ milexBack(); }
       data: {
         labels: grades.map(g => tGradeLabel(g)),
         datasets: [
-          { label: 'Attendance', data: attData, backgroundColor: '#C80D0D', borderRadius: 4, maxBarThickness: 22 },
-          { label: 'Exam Score', data: scoreData, backgroundColor: '#574B4B', borderRadius: 4, maxBarThickness: 22 }
+          { label: currentLang === 'ar' ? 'الحضور' : 'Attendance', data: attData, backgroundColor: '#C80D0D', borderRadius: 4, maxBarThickness: 22 },
+          { label: currentLang === 'ar' ? 'الامتحانات' : 'Exam Score', data: scoreData, backgroundColor: '#574B4B', borderRadius: 4, maxBarThickness: 22 }
         ]
       },
       options: {
         indexAxis: 'y',
+        interaction: { mode: 'index', axis: 'y', intersect: false },
         maintainAspectRatio: false,
         scales: {
           x: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%", font: { size: 10 } }, grid: { color: "rgba(200,13,13,0.08)" } },
@@ -3207,7 +3210,7 @@ function goBack(){ milexBack(); }
       },
       options: {
         maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.raw}%` } } },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => [`${currentLang === 'ar' ? 'نسبة الحضور' : 'Attendance'}: ${c.raw}%`, `${currentLang === 'ar' ? 'عدد الطلاب' : 'Students'}: ${cityMap[c.label].students}`] } } },
         scales: {
           y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%", font: { size: 10 } }, grid: { color: "rgba(200,13,13,0.05)" } },
           x: { ticks: { font: { size: 10, family: "Inter" } }, grid: { display: false } }
@@ -3246,7 +3249,8 @@ function goBack(){ milexBack(); }
       options: {
         maintainAspectRatio: false, cutout: "60%",
         plugins: {
-          legend: { position: "bottom", labels: { font: { family: "Inter", size: 11 }, padding: 12 } }
+          legend: { position: "bottom", labels: { font: { family: "Inter", size: 11 }, padding: 12 } },
+          tooltip: { callbacks: { label: c => { const all = c.dataset.data.reduce((a, b) => a + b, 0); return ` ${currentLang === 'ar' ? 'عدد الطلاب' : 'Students'}: ${c.raw} (${all ? Math.round(c.raw / all * 100) : 0}%)`; } } }
         }
       }
     });
@@ -3275,7 +3279,7 @@ function goBack(){ milexBack(); }
       },
       options: {
         maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmtEGP(c.raw) } } },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => [`${currentLang === 'ar' ? 'الإيراد' : 'Revenue'}: ${fmtEGP(c.raw)}`, `${currentLang === 'ar' ? 'دفعوا' : 'Paid'}: ${cityMap[c.label].paidCount} / ${cityMap[c.label].students}`] } } },
         scales: {
           y: { beginAtZero: true, ticks: { font: { size: 10 } }, grid: { color: "rgba(200,13,13,0.05)" } },
           x: { ticks: { font: { size: 10, family: "Inter" } }, grid: { display: false } }
@@ -3314,7 +3318,7 @@ function goBack(){ milexBack(); }
       },
       options: {
         maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.raw}%` } } },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => [`${currentLang === 'ar' ? 'التحصيل' : 'Collected'}: ${c.raw}%`, `${currentLang === 'ar' ? 'دفعوا' : 'Paid'}: ${groupMap[c.label].paidCount} / ${groupMap[c.label].withPaymentRecord}`, `${currentLang === 'ar' ? 'الإيراد' : 'Revenue'}: ${fmtEGP(groupMap[c.label].revenue)}`] } } },
         scales: {
           y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%", font: { size: 10 } }, grid: { color: "rgba(200,13,13,0.05)" } },
           x: { ticks: { font: { size: 10, family: "Inter" } }, grid: { display: false } }
@@ -3623,7 +3627,7 @@ function goBack(){ milexBack(); }
     return {
       studentsCount, attendanceRate, revenue, paidCount: paid.length,
       unpaidCount: unpaidStudents.length, collectionRate,
-      unpaidList: unpaidStudents.map(s => ({ name: s.name, studentPhone: s.studentPhone, parentPhone: s.parentPhone }))
+      unpaidList: unpaidStudents.map(s => ({ qr: s.qrCode, name: s.name, studentPhone: s.studentPhone, parentPhone: s.parentPhone }))
     };
   }
 
@@ -4090,7 +4094,7 @@ function deltaBadge(curr, prev, suffix = ""){
           },
           scales: {
             y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%", font: { size: 10 } }, grid: { color: "rgba(200,13,13,0.05)" } },
-            x: { ticks: { font: { size: 10 } }, grid: { display: false } }
+            x: { ticks: { maxRotation: 0, autoSkipPadding: 8, callback(v){ return MILEX.wrapLabel(this.getLabelForValue(v)); }, font: { size: 10 } }, grid: { display: false } }
           }
         }
       });

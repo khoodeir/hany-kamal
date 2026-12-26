@@ -855,6 +855,17 @@
     });
   }
 
+  function wrapLabel(name){
+    // اسم الامتحان الطويل يتقسم على سطور تحت النقطة بدل ما يتلف بالعرض
+    const out = [];
+    String(name == null ? '' : name).split(/\s+[—–-]\s+/).forEach(part => {
+      let line = '';
+      part.split(/\s+/).forEach(w => { if(line && (line + ' ' + w).length > 14){ out.push(line); line = w; } else line = line ? line + ' ' + w : w; });
+      if(line) out.push(line);
+    });
+    return out;
+  }
+
   function renderExamTrendChart(){
     const canvas = document.getElementById("examTrendChart");
     const emptyEl = document.getElementById("examTrendEmpty");
@@ -872,7 +883,7 @@
           label: t('colScore'),
           data: points.map(p => Math.round((p.score / p.maxScore) * 100)),
           borderColor: "rgba(28,14,14,0.85)", backgroundColor: "rgba(28,14,14,0.10)",
-          fill: true, tension: 0.3, pointRadius: 4, pointBackgroundColor: "rgba(28,14,14,1)"
+          fill: true, clip: false, tension: 0.3, pointRadius: 4, pointBackgroundColor: "rgba(28,14,14,1)"
         }]
       },
       options: {
@@ -880,7 +891,7 @@
         plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.raw}%` } } },
         scales: {
           y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%", font: { size: 10 } }, grid: { color: "rgba(28,14,14,0.05)" } },
-          x: { ticks: { font: { size: 10, family: currentLang === 'ar' ? "Cairo" : "Inter" } }, grid: { display: false } }
+          x: { ticks: { maxRotation: 0, autoSkipPadding: 8, callback(v){ return wrapLabel(this.getLabelForValue(v)); }, font: { size: 10, family: currentLang === 'ar' ? "Cairo" : "Inter" } }, grid: { display: false } }
         }
       }
     });

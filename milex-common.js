@@ -154,6 +154,16 @@
       return Object.keys(n).sort(function(a, b){ return n[b] - n[a] || (b === name) - (a === name); })[0] || name;
     }catch(e){ return name; }
   };
+  M.wrapLabel = function(name){
+    // اسم الامتحان الطويل يتقسم على سطور تحت النقطة بدل ما يتلف بالعرض
+    const out = [];
+    String(name == null ? '' : name).split(/\s+[—–-]\s+/).forEach(part => {
+      let line = '';
+      part.split(/\s+/).forEach(w => { if(line && (line + ' ' + w).length > 14){ out.push(line); line = w; } else line = line ? line + ' ' + w : w; });
+      if(line) out.push(line);
+    });
+    return out;
+  };
   // قيمة آمنة جوه onclick="fn(...)" مهما كان فيها علامات تنصيص
   M.jsArg = function(v){ return M.esc(JSON.stringify(String(v == null ? '' : v))); };
   // بيأجّل تنفيذ الدالة لحد ما المستخدم يبطّل كتابة (بحث سريع من غير تهنيج)
