@@ -898,13 +898,15 @@
   const renderSoon = MILEX.debounce(() => renderResults(), 140);
   function renderResults(){
     const tr = t();
-    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const q = document.getElementById("searchInput").value.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase();
     let rows = students;
 
     if(payFilterState === "paid") rows = rows.filter(s => isPaid(s.paymentStatus));
     if(payFilterState === "unpaid") rows = rows.filter(s => !isPaid(s.paymentStatus));
 
-    if(q){
+    const byCode = q ? rows.filter(s => String(s.qrCode || "").toLowerCase() === q) : [];
+    if(byCode.length) rows = byCode;
+    else if(q){
       const qPhonetic = phonetic(q);
 
       rows = rows.filter(s => {

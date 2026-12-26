@@ -890,7 +890,7 @@
       </div>
 
       <div class="manual-entry" id="manualEntry">
-        <input type="text" id="manualCode" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" data-i18n-ph="manual_placeholder" placeholder="Or type the student code (e.g. ST123456)">
+        <input type="text" id="manualCode" inputmode="numeric" autocomplete="off" spellcheck="false" data-i18n-ph="manual_placeholder" placeholder="Or type the student code (e.g. 1001)">
         <button type="button" id="manualBtn" onclick="submitManualCode()" data-i18n="manual_btn">Submit</button>
       </div>
 
@@ -1101,7 +1101,7 @@
     en: {
       title_settings:"Settings", title_back:"Back",
       eyebrow_scanner:"Live scanner", sec_setup:"Setup", sec_camera:"Scan", title_app:"Student Attendance System",
-      manual_placeholder:"Or type the student code (e.g. ST123456)", manual_btn:"Submit", manual_empty:"Type the student code first",
+      manual_placeholder:"Or type the student code (e.g. 1001)", manual_btn:"Submit", manual_empty:"Type the student code first",
       btn_start_session:"Start Session", btn_search:"Search", btn_exam:"Exam", btn_dash:"Dash",
       mode_attendance:"Attendance", mode_payment:"Payment",
       label_grade:"Grade Level", label_month:"Month", label_amount:"Amount (EGP)",
@@ -1159,7 +1159,7 @@
     ar: {
       title_settings:"الإعدادات", title_back:"رجوع",
       eyebrow_scanner:"الماسح المباشر", sec_setup:"إعداد الجلسة", sec_camera:"المسح", title_app:"نظام حضور الطلاب",
-      manual_placeholder:"أو اكتب كود الطالب (مثال: ST123456)", manual_btn:"تسجيل", manual_empty:"اكتب كود الطالب الأول",
+      manual_placeholder:"أو اكتب كود الطالب (مثال: 1001)", manual_btn:"تسجيل", manual_empty:"اكتب كود الطالب الأول",
       btn_start_session:"بدء الجلسة", btn_search:"بحث", btn_exam:"الامتحان", btn_dash:"لوحة",
       mode_attendance:"الحضور", mode_payment:"الدفع",
       label_grade:"المرحلة الدراسية", label_month:"الشهر", label_amount:"المبلغ (جنيه)",
@@ -2153,7 +2153,7 @@
 
   function submitManualCode(){
     const inp = document.getElementById("manualCode");
-    const code = (inp.value || "").trim().toUpperCase().replace(/\s+/g, "");
+    const code = (inp.value || "").trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toUpperCase().replace(/\s+/g, "");
     if(!code){ showToast(t('manual_empty')); inp.focus(); return; }
     if(sending) return;
     inp.value = "";

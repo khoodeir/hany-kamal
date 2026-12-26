@@ -770,9 +770,9 @@
     document.getElementById("kExamAvg").textContent = avg != null ? `${avg}%` : "–";
     document.getElementById("kExamSub").textContent = validScores.length ? t('examsRecorded')(validScores.length) : t('noExamRecord');
 
-    document.getElementById("cStudentPhone").innerHTML = s.studentPhone
+    document.getElementById("cStudentPhone").innerHTML = String(s.studentPhone || "").includes("•") ? `<bdi dir="ltr">${s.studentPhone}</bdi>` : s.studentPhone
       ? `<a href="tel:${s.studentPhone}">${s.studentPhone}</a>` : "—";
-    document.getElementById("cParentPhone").innerHTML = s.parentPhone
+    document.getElementById("cParentPhone").innerHTML = String(s.parentPhone || "").includes("•") ? `<bdi dir="ltr">${s.parentPhone}</bdi>` : s.parentPhone
       ? `<a href="tel:${s.parentPhone}">${s.parentPhone}</a>` : "—";
     document.getElementById("cCity").textContent = s.city || "—";
     document.getElementById("cGroupName").textContent = s.groupName || "—";

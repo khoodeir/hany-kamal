@@ -90,7 +90,7 @@
       if(e.key === 'Escape'){ close(); }
       if(e.key === 'Enter'){
         e.preventDefault(); clearTimeout(timer); await run();
-        const q = input.value.trim().toLowerCase();
+        const q = input.value.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase();
         const exact = results.filter(r => r.qr.toLowerCase() === q);
         if(exact.length === 1) show(exact[0]); else if(results.length === 1) show(results[0]);
       }
@@ -106,7 +106,7 @@
   }
 
   async function run(){
-    const q = input.value.trim(); const my = ++seq;
+    const q = input.value.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); const my = ++seq;
     const p = pal();
     if(q.length < 2){ results = []; list.innerHTML = `<div class="hint" style="color:${p.mut}">اكتب حرفين على الأقل…</div>`; detail.innerHTML = ''; return; }
     list.innerHTML = `<div class="hint" style="color:${p.mut}">جاري البحث…</div>`;

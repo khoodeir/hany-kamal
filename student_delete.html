@@ -501,9 +501,11 @@
 
   const renderSoon = MILEX.debounce(() => renderResults(), 140);
   function renderResults(){
-    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const q = document.getElementById("searchInput").value.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase();
     let rows = students;
-    if(q){
+    const byCode = q ? rows.filter(s => String(s.qrCode || "").toLowerCase() === q) : [];
+    if(byCode.length) rows = byCode;
+    else if(q){
       rows = rows.filter(s =>
         (s.name || "").toLowerCase().includes(q) ||
         (s.studentPhone || "").includes(q) ||

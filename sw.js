@@ -2,7 +2,7 @@
    - الصفحات والملفات بتفتح من الجهاز فورًا، وبتتحدّث من السيرفر في الخلفية.
    - لو الصفحة نفسها اتغيّرت على السيرفر: بنبلّغها، وبتعيد التحميل لوحدها لو المستخدم لسه ما لمسهاش.
    - لو غيّرت ملفات كتير مرة واحدة: زوّد رقم النسخة في CACHE. */
-const CACHE = "tensor-shell-v1";
+const CACHE = "tensor-shell-v2";
 const PAGES = ["index", "dashboard", "scanner", "student_serch", "student_edit", "student_delete", "student_registration", "student_notes", "student_report",
   "manage_exams", "manage_groups", "exam_builder", "exam", "parent_portal", "receipts", "honor", "schedule", "settings", "staff", "backup", "audit_log", "offline"];
 const FILES = ["manifest.json", "milex-common.js", "milex-session.js", "milex-theme-sync.js", "milex-ui.js", "milex-schedule.js", "milex-motion.js", "milex-install.js",

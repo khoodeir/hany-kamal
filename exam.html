@@ -141,7 +141,7 @@
       <div class="sub" id="gSub"></div>
       <div class="info-row" id="gPills"></div>
       <label for="code" style="display:block; font-size:14px; font-weight:700; color:var(--ink); margin-bottom:8px; text-align:center;">اكتب كود الـ QR بتاعك</label>
-      <input type="text" id="code" placeholder="مثال: ST123456" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
+      <input type="text" id="code" placeholder="مثال: 1001" autocomplete="off" spellcheck="false" inputmode="numeric">
       <div class="err" id="gErr"></div>
       <button class="btn primary" id="startBtn" type="button">ابدأ الامتحان</button>
       <button class="btn" id="scanBtn" type="button">📷 أو امسح الـ QR بالكاميرا</button>
@@ -213,7 +213,7 @@ const numFmt = n => { n = Number(n) || 0; return Number.isInteger(n) ? String(n)
   }catch(e){ console.error(e); $('loadTxt').textContent = 'مشكلة في الاتصال بالنت. جرّب تحدّث الصفحة.'; }
 })();
 
-$('code').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/\s+/g,''); gErr(''); });
+$('code').addEventListener('input', e => { e.target.value = e.target.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toUpperCase().replace(/\s+/g,''); gErr(''); });
 $('code').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); begin(); } });
 $('startBtn').addEventListener('click', begin);
 $('scanBtn').addEventListener('click', toggleScan);

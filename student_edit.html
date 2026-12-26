@@ -165,9 +165,11 @@
 
   const renderSoon = MILEX.debounce(() => renderList(), 120);
   function renderList(){
-    const q = $('searchInput').value.trim().toLowerCase();
+    const q = $('searchInput').value.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase();
     let list = students;
-    if(q) list = list.filter(s => (s.att.full_name||'').toLowerCase().includes(q) || String(s.att.student_phone||'').includes(q) || String(s.att.parent_phone||'').includes(q) || String(s.att.qr_code||'').toLowerCase().includes(q));
+    const byCode = q ? list.filter(s => String(s.att.qr_code||'').toLowerCase() === q) : [];
+    if(byCode.length) list = byCode;
+    else if(q) list = list.filter(s => (s.att.full_name||'').toLowerCase().includes(q) || String(s.att.student_phone||'').includes(q) || String(s.att.parent_phone||'').includes(q) || String(s.att.qr_code||'').toLowerCase().includes(q));
     $('countLine').textContent = `${list.length} طالب` + (list.length > 100 ? ' (أول 100 — استخدم البحث)' : '');
     $('list').innerHTML = list.slice(0,100).map(s => `
       <div class="row">

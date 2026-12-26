@@ -672,7 +672,7 @@ const DEFAULT_REG_DATA = {
     }
   ],
   governorates: [
-    { key: "gharbia", label: "الغربية", cities: ["كفر الزيات","كفر ديما","قسطا","كفور بلشاي","قليب إبيار","إبيار","منية إبيار","الدلجمون","دلبشان","بنوفر","أبيج","دقرن","كفر المحروق","كفر القصار","كفر العرب","اسديمة","قصر نصر الدين","كفر الشوربجي","أبو الغر","إدشاي","شبراريس","منشأة الكردي","كفر إخشا","قصر بغداد","كفر الأشقر","الطالبية","مشلة","كفر مشلة","منشأة سليمان","أكوه الحصة","كفر يعقوب","كفر الهواشم","كفر الباجة","منصورية الفرستق","كفر حشاد","كفر شماخ","طنطا","محلة مرحوم","ميت حبيش","بسيون","السنطة","قطور","زفتى","شبرا ملس","سمنود","المحلة الكبرى","محلة أبو علي"].map(l=>({value:l,label:l})) }
+    { key: "gharbia", label: "الغربية", cities: ["كفر الزيات","كفر ديما","قسطا","كفور بلشاي","قليب إبيار","إبيار","منية إبيار","الدلجمون","دلبشان","بنوفر","أبيج","دقرن","كفر المحروق","كفر القصار","كفر العرب","محمد نجيب","اسديمة","قصر نصر الدين","كفر الشوربجي","أبو الغر","إدشاي","شبراريس","منشأة الكردي","كفر إخشا","قصر بغداد","كفر الأشقر","الطالبية","مشلة","كفر مشلة","منشأة سليمان","حصة أكوه","أكوه الحصة","كفر يعقوب","كفر الهواشم","كفر الباجة","منصورية الفرستق","كفر حشاد","كفر شماخ","طنطا","محلة مرحوم","ميت حبيش","بسيون","السنطة","قطور","زفتى","شبرا ملس","سمنود","المحلة الكبرى","محلة أبو علي"].map(l=>({value:l,label:l})) }
   ]
 };
 
@@ -1037,11 +1037,6 @@ async function isPhoneAlreadyRegistered(studentPhone){
   return checks.some(r => !r.error && (r.count ?? 0) > 0);
 }
 
-function generateQrCode(){
-  const random = Math.floor(100000 + Math.random() * 900000);
-  return `ST${random}`;
-}
-
 function buildQrUrl(qrCode){
   return `https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=${encodeURIComponent(qrCode)}`;
 }
@@ -1102,15 +1097,15 @@ async function buildQrWithLogo(qrCode){
   return canvas.toDataURL('image/png');
 }
 
-// كود مش مستخدم مع أي طالب تاني في كل الصفوف
+// كود الطالب: أرقام متسلسلة سهلة (1001، 1002…) السيرفر بيوزعها، فمستحيل جهازين ياخدوا نفس الكود
 async function uniqueQrCode(){
-  for (let i = 0; i < 6; i++){
-    const code = generateQrCode();
-    const checks = await Promise.all(ALL_ATTENDANCE_TABLES.map(id =>
-      supa.from(id).select("id", { count: "exact", head: true }).eq("qr_code", code)));
-    if (!checks.some(r => (r.count ?? 0) > 0)) return code;
+  const { data, error } = await supa.rpc('fn_next_student_code');
+  if (error){
+    if (/PGRST202|Could not find the function/i.test((error.code || '') + ' ' + (error.message || '')))
+      throw Object.assign(new Error('sql_missing'), { userMsg: 'لازم تشغّل ملف الأكواد الجديدة (SQL) في Supabase الأول' });
+    throw error;
   }
-  throw new Error('qr_collision');
+  return String(data);
 }
 
 async function registerStudent(payload){
@@ -1340,7 +1335,7 @@ form.addEventListener('submit', async (e) => {
     successView.style.display = 'block';
   } catch(err){
     console.error(err);
-    statusEl.textContent = t('errGeneric');
+    statusEl.textContent = err.userMsg || t('errGeneric');
     statusEl.className = 'status failure';
     submitBtn.disabled = false;
     submitBtn.textContent = t('btnSubmit');
