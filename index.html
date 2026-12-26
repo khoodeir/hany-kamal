@@ -278,6 +278,7 @@
   [dir="rtl"] .auth-card h3{ font-family:'Cairo',sans-serif; font-weight:700; }
   .auth-card .hint{ font-size:12.5px; color:var(--muted); margin-bottom:18px; }
   .field{ text-align:start; margin-bottom:14px; }
+  .field[hidden]{ display:none; }
   .field label{ display:block; font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:6px; }
   .field input{
     width:100%; height:44px; border-radius:10px; border:1px solid var(--line);
@@ -907,8 +908,12 @@
           <path d="M5 10.18V14c0 1.86 3.13 4 7 4s7-2.14 7-4v-3.82l-7 3.18-7-3.18z" fill="currentColor"/>
         </svg>
       </div>
-      <h3 data-i18n="teacherAuthTitle">دخول المدرس</h3>
-      <div class="hint" data-i18n="teacherAuthHint">من فضلك أدخل كلمة المرور للمتابعة</div>
+      <h3 id="teacherAuthTitle" data-i18n="teacherAuthTitle">دخول المدرس</h3>
+      <div class="hint" id="teacherAuthHint" data-i18n="teacherAuthHint">من فضلك أدخل كلمة المرور للمتابعة</div>
+      <div class="field" id="teacherNameField" hidden>
+        <label for="teacherName" data-i18n="nameLabel">الاسم</label>
+        <input type="text" id="teacherName" autocomplete="name" onkeydown="if(event.key==='Enter') submitTeacherPassword()">
+      </div>
       <div class="field">
         <label for="teacherEmail" data-i18n="emailLabel">الإيميل</label>
         <input type="email" id="teacherEmail" autocomplete="username" onkeydown="if(event.key==='Enter') submitTeacherPassword()">
@@ -916,6 +921,10 @@
       <div class="field">
         <label for="teacherPassword" data-i18n="passwordLabel">كلمة المرور</label>
         <input type="password" id="teacherPassword" autocomplete="current-password" onkeydown="if(event.key==='Enter') submitTeacherPassword()">
+      </div>
+      <div class="field" id="teacherPassword2Field" hidden>
+        <label for="teacherPassword2" data-i18n="confirmPasswordLabel">تأكيد كلمة المرور</label>
+        <input type="password" id="teacherPassword2" autocomplete="new-password" onkeydown="if(event.key==='Enter') submitTeacherPassword()">
       </div>
       <div class="msg-text error" id="teacherError" data-i18n="wrongPassword">كلمة المرور غير صحيحة</div>
       <div class="btn-row">
@@ -1042,6 +1051,8 @@
       assistantTitle:"المساعد", assistantDesc:"الحضور والطلاب والامتحانات والمجاميع",
       footer:"KHODEIR",
       teacherAuthTitle:"دخول المدرس", teacherAuthHint:"اكتب الإيميل وكلمة المرور",
+      nameLabel:"الاسم", setupTitle:"إنشاء حساب المدرس", setupHint:"مفيش حساب مدرس لسه. اعمل حسابك دلوقتي وهتبقى إنت المدرس على طول.", setupBtn:"إنشاء الحساب",
+      setupName:"اكتب اسمك", setupEmail:"الإيميل مش مكتوب صح", setupTaken:"اتعمل حساب مدرس بالفعل. سجّل دخول بيه.", setupEmailExists:"الإيميل ده ليه حساب قبل كده. اكتب كلمة المرور بتاعته.", setupFail:"الحساب ما اتعملش. جرّب تاني.",
       passwordLabel:"كلمة المرور", wrongPassword:"كلمة المرور غير صحيحة",
       tooManyAttempts:"محاولات كتير غلط. حاول تاني بعد", minutesShort:"دقيقة",
       cancel:"إلغاء", enter:"دخول",
@@ -1083,6 +1094,8 @@
       assistantTitle:"Assistant", assistantDesc:"Attendance, students, exams and groups",
       footer:"KHODEIR",
       teacherAuthTitle:"Teacher sign in", teacherAuthHint:"Enter your email and password",
+      nameLabel:"Name", setupTitle:"Create the teacher account", setupHint:"There is no teacher account yet. Create yours now and you will be the teacher.", setupBtn:"Create account",
+      setupName:"Enter your name", setupEmail:"Enter a valid email", setupTaken:"A teacher account already exists. Sign in with it.", setupEmailExists:"This email already has an account. Enter its password.", setupFail:"The account was not created. Try again.",
       passwordLabel:"Password", wrongPassword:"Incorrect password",
       tooManyAttempts:"Too many attempts. Try again in", minutesShort:"min",
       cancel:"Cancel", enter:"Enter",
@@ -1251,12 +1264,49 @@
     return data || { exists:false, teachers_exist:false };
   }
 
+  // مفيش مدرس متسجل خالص → نفس النافذة بتبقى «إنشاء حساب المدرس»
+  let teacherSetup = false;
+  function setTeacherSetup(on){
+    teacherSetup = on;
+    const dict = translations[currentLang], set = (id, key) => { const el = document.getElementById(id); el.setAttribute('data-i18n', key); el.textContent = dict[key]; };
+    set('teacherAuthTitle', on ? 'setupTitle' : 'teacherAuthTitle');
+    set('teacherAuthHint', on ? 'setupHint' : 'teacherAuthHint');
+    set('teacherSubmitBtn', on ? 'setupBtn' : 'enter');
+    document.getElementById('teacherNameField').hidden = !on;
+    document.getElementById('teacherPassword2Field').hidden = !on;
+    document.getElementById('teacherPassword').autocomplete = on ? 'new-password' : 'current-password';
+  }
+  async function checkTeacherNeeded(){
+    try{
+      const { data, error } = await supa.rpc('teacher_needed');
+      if(!error) setTeacherSetup(data === true);
+    }catch(e){}
+  }
+  checkTeacherNeeded();
+
+  // بيرجّع رسالة خطأ، أو '' لو الحساب جاهز لتسجيل الدخول
+  async function createTeacher(email, password, dict){
+    const name = document.getElementById('teacherName').value.trim();
+    if(!name) return dict.setupName;
+    if(password.length < 8) return dict.errTooShort;
+    if(password !== document.getElementById('teacherPassword2').value) return dict.errMismatch;
+    const { error } = await supa.rpc('teacher_setup', { p_email: email, p_password: password, p_name: name });
+    if(!error || /email_exists/.test(error.message)) return '';      // إيميل موجود: هنجرّب ندخل بيه ونربطه كمدرس
+    if(/teacher_exists/.test(error.message)){ setTeacherSetup(false); return dict.setupTaken; }
+    if(/invalid_email/.test(error.message)) return dict.setupEmail;
+    if(/weak_password/.test(error.message)) return dict.errTooShort;
+    if(/fetch|network|load failed/i.test(error.message)) throw error;
+    console.error(error); return dict.setupFail;
+  }
+
   function openTeacherOverlay(){
+    checkTeacherNeeded();
     document.getElementById('teacherOverlay').classList.add('open');
     document.getElementById('teacherError').classList.remove('show');
     document.getElementById('teacherEmail').value = '';
     document.getElementById('teacherPassword').value = '';
-    document.getElementById('teacherEmail').focus();
+    document.getElementById('teacherPassword2').value = '';
+    document.getElementById(teacherSetup ? 'teacherName' : 'teacherEmail').focus();
   }
   function closeTeacherOverlay(){
     document.getElementById('teacherOverlay').classList.remove('open');
@@ -1266,10 +1316,20 @@
     const email = document.getElementById('teacherEmail').value.trim(), password = document.getElementById('teacherPassword').value;
     if(!email || !password){ errEl.textContent = dict.wrongCredentials || 'أدخل الإيميل وكلمة المرور'; errEl.classList.add('show'); return; }
     const btn = document.getElementById('teacherSubmitBtn'); if(btn.disabled) return; btn.disabled = true;
+    const setup = teacherSetup;
     try{
+      if(setup){
+        const problem = await createTeacher(email, password, dict);
+        if(problem){ errEl.textContent = problem; errEl.classList.add('show'); return; }
+      }
       const { error } = await supa.auth.signInWithPassword({ email, password });
-      if(error) throw error;
-      const info = await milexResolveStaff();
+      if(error){ if(setup && /invalid login/i.test(error.message)){ errEl.textContent = dict.setupEmailExists; errEl.classList.add('show'); return; } throw error; }
+      let info = await milexResolveStaff();
+      if(setup && !info.legacy && !info.exists && !info.teachers_exist){
+        const { error: claimError } = await supa.rpc('teacher_claim', { p_name: document.getElementById('teacherName').value.trim() });
+        if(claimError) throw claimError;
+        info = await milexResolveStaff();
+      }
       if(!info.legacy){
         let why = '';
         if(info.exists){
