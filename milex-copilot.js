@@ -142,15 +142,15 @@
   .mi{position:relative;display:block;width:100%;height:100%}
   .mai-fig-wrap{position:absolute;left:0;right:0;top:0;bottom:7px;display:block}
   .mai-float,.mai-sway,.mai-fig,.mai-fig-breathe{position:absolute;inset:0;display:block;transform-origin:50% 100%}
-  .mai-float{animation:miFloat 4.8s var(--ez) infinite}
-  .mai-sway{animation:miSway 7.2s var(--ez) infinite}
-  .mai-fig-breathe{animation:miBreathe 3.6s var(--ez) infinite}
+  .mai-float{animation:miFloat 4.8s var(--ez) 3}
+  .mai-sway{animation:miSway 7.2s var(--ez) 2}
+  .mai-fig-breathe{animation:miBreathe 3.6s var(--ez) 4}
   .mai-fig-breathe img{position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;opacity:0;transform:translate(-50%,5px) scale(.985);
     transition:opacity .42s ease,transform .42s ease;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 6px 10px rgba(28,14,14,.18))}
   .mai-fig-breathe img.mai-on{opacity:1;transform:translate(-50%,0)}
   .mai-fig-breathe img:not([src]){display:none}
   .mai-shadow{position:absolute;left:50%;bottom:0;width:58%;height:11px;margin-left:-29%;border-radius:50%;
-    background:radial-gradient(ellipse at center,rgba(28,14,14,.38) 0,rgba(28,14,14,.12) 55%,transparent 72%);animation:miShadow 4.8s var(--ez) infinite}
+    background:radial-gradient(ellipse at center,rgba(28,14,14,.38) 0,rgba(28,14,14,.12) 55%,transparent 72%);animation:miShadow 4.8s var(--ez) 3}
   #mxc.dark .mai-shadow{background:radial-gradient(ellipse at center,rgba(0,0,0,.6) 0,rgba(0,0,0,.2) 55%,transparent 72%)}
   .mi.hop .mai-fig{animation:miHop .95s var(--spring)}
   .mi.sink .mai-fig{animation:miSink 1.1s var(--ez)}
@@ -660,7 +660,7 @@
 
     // بيقفل لوحده بعد ثواني، أو فورًا بزرار "تخطي"
     clearTimeout(splashAuto);
-    splashAuto = setTimeout(function(){ finishSplash("enter"); }, reduced ? 2200 : 5200);
+    splashAuto = setTimeout(function(){ finishSplash("enter"); }, reduced ? 1200 : 2400);
     el.querySelector("#spSkip").addEventListener("click", function(){ finishSplash("enter", true); });
     document.addEventListener("keydown", splashKey, true);
     return true;

@@ -42,19 +42,26 @@
 </div>
 <div class="wrap">
   <div class="card">
-    <div class="row">
-      <select id="gradeSel" style="width:auto;min-width:190px" onchange="loadStudents()"></select>
-      <input class="grow" type="search" id="q" placeholder="ابحث بالاسم أو الكود أو الموبايل…" oninput="renderStudents()">
+    <div class="row"><h2 style="margin:0;flex:1">ملخص الشهر</h2><select id="monthSel" style="width:auto;min-width:150px" onchange="loadMonth()"></select></div>
+    <div id="finKpis" class="kpis" style="margin-top:12px"></div>
+    <div class="row" style="margin-top:14px;gap:8px">
+      <button class="btn sm" id="tabPaid" onclick="setTab('paid')">الدفعات</button>
+      <button class="btn ghost sm" id="tabDue" onclick="setTab('due')">لسه مدفعوش</button>
+      <span style="flex:1"></span><button class="btn ghost sm" onclick="refreshAll()">تحديث</button>
     </div>
-    <div id="stList" style="margin-top:10px"></div>
+    <div id="payFeed"><div class="state">جاري التحميل…</div></div>
   </div>
   <div class="card" id="payCard" style="display:none">
     <div class="row"><h2 style="margin:0;flex:1" id="payTitle"></h2><button class="btn ghost sm" onclick="closePay()">إغلاق</button></div>
     <div id="payList"><div class="state">جاري التحميل…</div></div>
   </div>
   <div class="card">
-    <div class="row"><h2 style="margin:0;flex:1">دفعات النهارده</h2><button class="btn ghost sm" onclick="loadToday()">تحديث</button></div>
-    <div id="today"><div class="state">جاري التحميل…</div></div>
+    <h2 style="margin:0 0 10px">إيصالات طالب معيّن</h2>
+    <div class="row">
+      <select id="gradeSel" style="width:auto;min-width:190px" onchange="renderStudents()"><option value="">كل الصفوف</option></select>
+      <input class="grow" type="search" id="q" placeholder="ابحث بالاسم أو الكود أو الموبايل…" oninput="renderStudents()">
+    </div>
+    <div id="stList" style="margin-top:10px"><div class="state">جاري التحميل…</div></div>
   </div>
 </div>
 
@@ -99,7 +106,6 @@
     if(/does not exist|schema cache|relation|PGRST205|42P01/i.test(m)) return 'جدول سجل الدفعات (payment_history) مش موجود في Supabase. شغّل ملف supabase_milex_upgrade.sql الأول. (' + m + ')';
     return m || 'خطأ غير معروف';
   }
-  const isToday = v => { const d = new Date(v); if(isNaN(d)) return false; const n = new Date(); return d.toDateString() === n.toDateString(); };
   // لو سجل الدفعات فاضي: نبني الإيصال من بيانات الدفع الموجودة في جدول الدفع بتاع الصف
   function fallbackRow(s){
     if(!s || !(s.amount > 0)) return null;
@@ -114,22 +120,18 @@
   }
 
   async function loadStudents(){
-    $('stList').innerHTML = '<div class="state">جاري التحميل…</div>';
-    try{
-      const k = $('gradeSel').value;
-      students = await MX.loadStudents([k], true);
-      renderStudents();
-    }catch(e){ $('stList').innerHTML = `<div class="state err">تعذر التحميل: ${esc(e.message)}</div>`; }
+    try{ students = await MX.loadStudents(null, true); renderStudents(); return true; }
+    catch(e){ $('stList').innerHTML = `<div class="state err">تعذر التحميل: ${esc(e.message)}</div>`; return false; }
   }
   function renderStudents(){
-    const q = $('q').value.trim().toLowerCase();
-    let l = students;
+    const q = $('q').value.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase(), k = $('gradeSel').value;
+    let l = k ? students.filter(s => s.grade === k) : students;
     if(q) l = l.filter(s => s.name.toLowerCase().includes(q) || s.qr.toLowerCase().includes(q) || s.parentPhone.includes(q) || s.studentPhone.includes(q));
-    $('stList').innerHTML = l.slice(0, 40).map(s => `
+    $('stList').innerHTML = l.slice(0, 20).map(s => `
       <div class="prow"><div class="grow"><b>${esc(s.name)}</b><div class="muted small">${esc(s.group || '—')} · <bdi>${esc(s.qr)}</bdi></div></div>
       <button class="btn sm" onclick="openStudent('${esc(s.qr.replace(/'/g,"\\'"))}')">الدفعات</button></div>`).join('')
       || '<div class="state">مفيش نتائج</div>';
-    if(l.length > 40) $('stList').insertAdjacentHTML('beforeend', '<div class="muted small" style="padding:8px">أول 40 — استخدم البحث</div>');
+    if(l.length > 20) $('stList').insertAdjacentHTML('beforeend', '<div class="muted small" style="padding:8px">أول 20 — استخدم البحث</div>');
   }
 
   async function openStudent(qr, autoLatest){
@@ -180,40 +182,61 @@
   function closeRc(){ $('rcOv').classList.remove('show'); }
   async function copyRc(){ MX.toast((await MX.copyText($('rcWa').dataset.text)) ? 'اتنسخ ✔' : 'تعذر النسخ'); }
 
-  async function loadToday(){
-    const el = $('today');
-    try{
-      const start = new Date(); start.setHours(0,0,0,0);
-      const all = await MX.loadStudents(null, true);
-      const by = {}; all.forEach(s => by[s.qr] = s);
-      let rows = [], note = '';
-      let { data, error } = await supa.from('payment_history').select('*').gte('created_at', start.toISOString()).order('created_at', { ascending:false });
-      if(error){ note = `<div class="state err" style="padding:10px">${esc(explain(error))}</div>`; data = []; }
-      rows = data || [];
-      if(!rows.length){
-        rows = all.filter(s => s.amount > 0 && s.lastPay && isToday(s.lastPay)).map(fallbackRow).filter(Boolean);
-      }
-      window._today = rows.map(r => ({ r, s: by[String(r.qr_code)] }));
-      const total = window._today.reduce((a,x) => a + (Number(x.r.amount_paid) || 0), 0);
-      el.innerHTML = note + (window._today.length
-        ? `<div class="kpis" style="margin-bottom:10px"><div class="kpi"><b>${window._today.length}</b><span>دفعة</span></div><div class="kpi"><b>${MX.fmtMoney(total)}</b><span>إجمالي اليوم</span></div></div>`
-          + window._today.map((x,i) => `<div class="prow"><div class="grow"><b>${esc(x.s ? x.s.name : x.r.qr_code)}</b>
-            <div class="muted small">${MX.fmtDateTime(x.r.created_at)} · ${esc(receiptNo(x.r))}</div></div>
-            <b>${MX.fmtMoney(x.r.amount_paid)}</b>${x.s ? `<button class="btn sm" onclick="showToday(${i})">🧾</button>` : ''}</div>`).join('')
-        : '<div class="state">مفيش دفعات النهارده لحد دلوقتي</div>');
-    }catch(e){ el.innerHTML = `<div class="state err">تعذر التحميل: ${esc(explain(e))}</div>`; }
+  // ---- ملخص الشهر: الدفعات واللي لسه مدفعوش ----
+  let tab = 'paid', fin = null, monthSeq = 0, studentsJob = null;
+  const row = (title, sub, end) => `<div class="prow"><div class="grow"><b>${title}</b><div class="muted small">${sub}</div></div>${end}</div>`;
+  function setTab(t){
+    tab = t; $('tabPaid').classList.toggle('ghost', t !== 'paid'); $('tabDue').classList.toggle('ghost', t !== 'due'); renderFeed();
   }
-  function showToday(i){ const x = window._today[i]; showRc(0, x.r, x.s); }
+  async function loadMonth(){
+    const seq = ++monthSeq, [y, m] = $('monthSel').value.split('-').map(Number), day = new Date(); day.setHours(0,0,0,0);
+    $('payFeed').innerHTML = '<div class="state">جاري التحميل…</div>';
+    const H = () => supa.from('payment_history').select('*').order('created_at', { ascending:false });
+    const [okStudents, month, today] = await Promise.all([studentsJob, H().eq('year', y).eq('month', m), H().gte('created_at', day.toISOString())]);
+    if(seq !== monthSeq) return;
+    const err = month.error || today.error;
+    if(err || !okStudents){ fin = null; $('finKpis').innerHTML = ''; $('payFeed').innerHTML = `<div class="state err">تعذر التحميل: ${esc(explain(err || 'بيانات الطلاب'))}</div>`; return; }
+    const by = {}; students.forEach(s => by[s.qr] = s);
+    const paidSet = new Set(month.data.map(r => String(r.qr_code))), end = `${m === 12 ? y + 1 : y}-${MX.pad2(m === 12 ? 1 : m + 1)}-01`;
+    const due = students.filter(s => !paidSet.has(s.qr) && (!s.created || String(s.created).slice(0,10) < end));
+    let rows = month.data, latest = false;
+    if(!rows.length){                                       // شهر لسه مفيهوش دفعات: نعرض آخر دفعات اتسجلت بدل صفحة فاضية
+      const last = await H().limit(10); if(seq !== monthSeq) return;
+      rows = last.data || []; latest = rows.length > 0;
+    }
+    const sum = a => a.reduce((t, r) => t + (Number(r.amount_paid) || 0), 0);
+    fin = { y, m, due, latest, rows: rows.map(r => ({ r, s: by[String(r.qr_code)] })) };
+    const kpi = (v, l) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`;
+    $('finKpis').innerHTML = kpi(MX.fmtMoney(sum(month.data)), 'إيراد ' + monthLabel(m)) + kpi(paidSet.size, 'دفعوا') + kpi(due.length, 'لسه مدفعوش') + kpi(MX.fmtMoney(sum(today.data)), 'اتحصّل النهارده');
+    $('tabDue').textContent = `لسه مدفعوش (${due.length})`; $('tabPaid').textContent = latest ? 'آخر الدفعات' : `الدفعات (${rows.length})`;
+    renderFeed();
+  }
+  function dueText(s){ return `السلام عليكم، ولي أمر الطالب ${s.name}. نذكّر حضرتك بمصاريف شهر ${monthLabel(fin.m)} ${fin.y}. لو تم الدفع برجاء تجاهل الرسالة. شكرًا لتعاونكم.`; }
+  let feedMax = 30;
+  function renderFeed(all){
+    if(!fin) return;
+    feedMax = all ? Infinity : 30;
+    const list = tab === 'paid' ? fin.rows : fin.due;
+    const html = tab === 'paid'
+      ? list.slice(0, feedMax).map((x,i) => row(esc(x.s ? x.s.name : x.r.qr_code), `${esc(monthLabel(x.r.month))} · ${MX.fmtDateTime(x.r.created_at)} · <bdi style="white-space:nowrap">${esc(receiptNo(x.r))}</bdi>`,
+          `<b style="white-space:nowrap">${MX.fmtMoney(x.r.amount_paid)}</b>${x.s ? `<button class="btn sm" onclick="showFeed(${i})">🧾 إيصال</button>` : ''}`)).join('')
+      : list.slice(0, feedMax).map(s => row(esc(s.name), `${esc(s.gradeAr)} · ${esc(s.group || '—')} · <bdi>${esc(s.qr)}</bdi>`,
+          (s.parentPhone || s.studentPhone) ? `<a class="btn ok sm" target="_blank" rel="noopener" href="${esc(MX.waLink(s.parentPhone || s.studentPhone, dueText(s)))}">💬 تذكير</a>` : '<span class="muted small">مفيش رقم</span>')).join('');
+    $('payFeed').innerHTML = (tab === 'paid' && fin.latest ? `<div class="muted small" style="padding:10px 0 0">مفيش دفعات لشهر ${esc(monthLabel(fin.m))} لسه، ودي آخر دفعات اتسجلت:</div>` : '')
+      + (html || `<div class="state">${tab === 'paid' ? 'لسه مفيش أي دفعات مسجلة. سجّل أول دفعة من السكانر على وضع الدفع.' : 'كل الطلاب دفعوا الشهر ده 🎉'}</div>`)
+      + (list.length > feedMax ? `<button class="btn ghost sm" style="margin-top:10px" onclick="renderFeed(true)">عرض الكل (${list.length})</button>` : '');
+  }
+  function showFeed(i){ const x = fin.rows[i]; showRc(0, x.r, x.s); }
+  function refreshAll(){ studentsJob = loadStudents(); return loadMonth(); }
 
   async function init(){
-    
     MX.GRADE_KEYS.forEach(k => $('gradeSel').add(new Option(MX.GRADES[k].ar, k)));
-    const p = new URLSearchParams(location.search);
-    const gk = gradeKey(p.get('grade')), qr = p.get('qr');
+    const now = new Date();
+    for(let i = 0; i < 12; i++){ const d = new Date(now.getFullYear(), now.getMonth() - i, 1); $('monthSel').add(new Option(`${MX.MONTHS_AR[d.getMonth()]} ${d.getFullYear()}`, `${d.getFullYear()}-${MX.pad2(d.getMonth()+1)}`)); }
+    const p = new URLSearchParams(location.search), gk = gradeKey(p.get('grade')), qr = p.get('qr');
     if(gk) $('gradeSel').value = gk;
-    await loadStudents();
-    if(qr){ const s = students.find(x => x.qr === qr); if(s){ $('q').value = s.name; renderStudents(); await openStudent(qr, p.get('latest') === '1'); } }
-    loadToday();
+    refreshAll();
+    if(qr && await studentsJob){ const s = students.find(x => x.qr === qr); if(s){ $('q').value = s.name; renderStudents(); await openStudent(qr, p.get('latest') === '1'); } }
   }
   init();
 </script>

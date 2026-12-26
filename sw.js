@@ -2,7 +2,7 @@
    - الصفحات والملفات بتفتح من الجهاز فورًا، وبتتحدّث من السيرفر في الخلفية.
    - لو الصفحة نفسها اتغيّرت على السيرفر: بنبلّغها، وبتعيد التحميل لوحدها لو المستخدم لسه ما لمسهاش.
    - لو غيّرت ملفات كتير مرة واحدة: زوّد رقم النسخة في CACHE. */
-const CACHE = "tensor-shell-v5";
+const CACHE = "tensor-shell-v6";
 const PAGES = ["index", "dashboard", "scanner", "student_serch", "student_edit", "student_delete", "student_registration", "student_notes", "student_report",
   "manage_exams", "manage_groups", "exam_builder", "exam", "parent_portal", "receipts", "honor", "schedule", "settings", "staff", "backup", "audit_log", "offline"];
 const FILES = ["manifest.json", "milex-common.js", "milex-session.js", "milex-theme-sync.js", "milex-ui.js", "milex-schedule.js", "milex-motion.js", "milex-install.js",
@@ -53,9 +53,12 @@ async function page(event) {
   catch (e) { return (await cache.match("./offline.html")) || Response.error(); }
 }
 
+const checked = new Map();                               // آخر مرة اتأكدنا من كل ملف: مرة كل 3 دقايق تكفي بدل كل صفحة
 async function asset(event) {
   const cache = await caches.open(CACHE);
   const cached = await cache.match(event.request);
+  if (cached && Date.now() - (checked.get(event.request.url) || 0) < 180000) return cached;
+  checked.set(event.request.url, Date.now());
   const net = fetch(event.request).then(async res => {
     if (res.ok) await cache.put(event.request, res.clone());
     return res;

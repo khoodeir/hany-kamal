@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>try{ if(sessionStorage.getItem('tn.introDone')) document.documentElement.classList.add('no-intro'); else sessionStorage.setItem('tn.introDone','1'); }catch(e){}</script>
 <script src="milex-session.js"></script>
 <script src="milex-theme-sync.js" data-apply="1"></script>
 <meta charset="UTF-8">
@@ -157,6 +158,15 @@
   .hub-section-head p{ margin:2px 0 0; font-size:13px; color:var(--muted); }
   .hub-section .hub-grid{ justify-content:flex-start; gap:18px; }
   .hub-section[hidden]{ display:none; }
+  .fin-panel{ flex:1 1 420px; display:flex; flex-direction:column; justify-content:center; gap:18px; padding:22px 24px; background:var(--card); border:1px solid var(--line); border-radius:22px; color:inherit; text-decoration:none; }
+  .fin-panel:hover{ border-color:var(--gold); }
+  .fin-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; text-align:center; }
+  .fin-stats b{ display:block; font-size:24px; font-weight:800; color:var(--ink); line-height:1.4; font-variant-numeric:tabular-nums; }
+  .fin-stats span{ font-size:13px; color:var(--muted); }
+  .fin-stats .due b{ color:var(--gold); }
+  .fin-bar{ height:8px; border-radius:8px; background:var(--gold-soft); overflow:hidden; }
+  .fin-bar i{ display:block; height:100%; width:0; border-radius:8px; background:#2E7D32; }
+  @media (max-width:760px){ .fin-panel{ flex-basis:100%; padding:18px 14px; } .fin-stats b{ font-size:19px; } }
   @media (max-width:760px){ .hub-section{ margin-bottom:26px; } .hub-section .hub-grid{ justify-content:center; } }
 
   .role-card{
@@ -309,9 +319,11 @@
     position:fixed; inset:0; z-index:300;
     background:var(--paper);
     display:flex; align-items:center; justify-content:center;
-    animation:introFadeOut .85s ease forwards;
-    animation-delay:.55s;
+    animation:introFadeOut .3s ease forwards;
+    animation-delay:.25s;
+    pointer-events:none;
   }
+  .no-intro .page-intro{ display:none; }
   .page-intro-mark{
     width:min(240px,64vw);
     aspect-ratio:1000 / 445;
@@ -349,27 +361,19 @@
     to{ opacity:0; transform:translateY(-10px); }
   }
 
-  .hero .brand-mark{ opacity:0; animation:fadeInDown .6s ease .05s both; }
-  .hero .eyebrow{ opacity:0; animation:fadeInUp .5s ease .15s both; }
-  .hero h1{ opacity:0; animation:fadeInUp .55s ease .22s both; }
-  .hero .subtitle{ opacity:0; animation:fadeInUp .55s ease .3s both; }
+  .hero .brand-mark{ animation:fadeInDown .2s ease both; }
+  .hero .eyebrow{ animation:fadeInUp .2s ease both; }
+  .hero h1{ animation:fadeInUp .2s ease both; }
+  .hero .subtitle{ animation:fadeInUp .2s ease both; }
 
-  .topbar{ opacity:0; animation:fadeInDown .5s ease both; }
+  .topbar{ animation:fadeInDown .2s ease both; }
 
-  #roleScreen, #hubScreen, #assistantHubScreen{ animation:screenIn .45s ease both; }
+  #roleScreen, #hubScreen, #assistantHubScreen{ animation:screenIn .18s ease both; }
   #roleScreen.screen-exit, #hubScreen.screen-exit, #assistantHubScreen.screen-exit{
     animation:screenOut .2s ease forwards;
   }
 
-  .role-card{ opacity:0; animation:fadeInUp .5s ease both; will-change:transform; }
-  .roles .role-card:nth-child(1){ animation-delay:.32s; }
-  .roles .role-card:nth-child(2){ animation-delay:.4s; }
-  .roles .role-card:nth-child(3){ animation-delay:.48s; }
-  .hub-grid .role-card:nth-child(1){ animation-delay:.3s; }
-  .hub-grid .role-card:nth-child(2){ animation-delay:.37s; }
-  .hub-grid .role-card:nth-child(3){ animation-delay:.44s; }
-  .hub-grid .role-card:nth-child(4){ animation-delay:.51s; }
-  .hub-grid .role-card:nth-child(5){ animation-delay:.58s; }
+  .role-card{ animation:fadeInUp .2s ease both; }
 
   .role-icon{ transition:transform .35s cubic-bezier(.34,1.56,.64,1), background .25s ease, color .25s ease; }
   .role-card:hover .role-icon{ transform:scale(1.1) rotate(-6deg); }
@@ -698,6 +702,14 @@
         <h2 data-i18n="hubReceipts">الإيصالات</h2>
         <p data-i18n="hubReceiptsDesc">إيصال PDF أو رسالة لكل دفعة</p>
       </a>
+<a class="fin-panel" href="receipts.html" data-perm="payments">
+        <div class="fin-stats">
+          <div><b data-fin="revenue">–</b><span data-i18n="finRevenue">إيراد الشهر</span></div>
+          <div><b data-fin="paid">–</b><span data-i18n="finPaid">دفعوا الشهر ده</span></div>
+          <div class="due"><b data-fin="unpaid">–</b><span data-i18n="finUnpaid">لسه مدفعوش</span></div>
+        </div>
+        <div class="fin-bar"><i data-fin="bar"></i></div>
+      </a>
 </div>
     </section>
 
@@ -888,6 +900,14 @@
         <h2 data-i18n="hubReceipts">الإيصالات</h2>
         <p data-i18n="hubReceiptsDesc">إيصال PDF أو رسالة لكل دفعة</p>
       </a>
+<a class="fin-panel" href="receipts.html" data-perm="payments">
+        <div class="fin-stats">
+          <div><b data-fin="revenue">–</b><span data-i18n="finRevenue">إيراد الشهر</span></div>
+          <div><b data-fin="paid">–</b><span data-i18n="finPaid">دفعوا الشهر ده</span></div>
+          <div class="due"><b data-fin="unpaid">–</b><span data-i18n="finUnpaid">لسه مدفعوش</span></div>
+        </div>
+        <div class="fin-bar"><i data-fin="bar"></i></div>
+      </a>
 </div>
     </section>
 
@@ -1056,7 +1076,7 @@
       passwordLabel:"كلمة المرور", wrongPassword:"كلمة المرور غير صحيحة",
       tooManyAttempts:"محاولات كتير غلط. حاول تاني بعد", minutesShort:"دقيقة",
       cancel:"إلغاء", enter:"دخول",
-      tdStudents:"إجمالي الطلاب", tdPresent:"حضروا النهارده", tdMoney:"تحصيل النهارده", tdLive:"جلسة الحضور", tdOn:"شغالة", tdOff:"مقفولة",
+      finRevenue:"إيراد الشهر", finPaid:"دفعوا الشهر ده", finUnpaid:"لسه مدفعوش", tdStudents:"إجمالي الطلاب", tdPresent:"حضروا النهارده", tdMoney:"تحصيل النهارده", tdLive:"جلسة الحضور", tdOn:"شغالة", tdOff:"مقفولة",
       hubEyebrow:"المدرس", hubTitle:"إيه اللي عايز تعمله؟", hubSubtitle:"اختر الأداة اللي محتاجها دلوقتي",
       hubDash:"لوحة التحكم", hubDashDesc:"نظرة حية على المركز",
       hubSearch:"بحث الطلاب", hubSearchDesc:"دوّر على أي طالب",
@@ -1099,7 +1119,7 @@
       passwordLabel:"Password", wrongPassword:"Incorrect password",
       tooManyAttempts:"Too many attempts. Try again in", minutesShort:"min",
       cancel:"Cancel", enter:"Enter",
-      tdStudents:"Total students", tdPresent:"Present today", tdMoney:"Collected today", tdLive:"Attendance session", tdOn:"Live", tdOff:"Closed",
+      finRevenue:"This month's revenue", finPaid:"Paid this month", finUnpaid:"Not paid yet", tdStudents:"Total students", tdPresent:"Present today", tdMoney:"Collected today", tdLive:"Attendance session", tdOn:"Live", tdOff:"Closed",
       hubEyebrow:"Teacher", hubTitle:"What do you need?", hubSubtitle:"Pick the tool you need right now",
       hubDash:"Dashboard", hubDashDesc:"Live view of the center",
       hubSearch:"Student Search", hubSearchDesc:"Look up any student",
@@ -1188,7 +1208,7 @@
     document.getElementById('assistantHubScreen').style.display = 'none';
     document.getElementById('hubScreen').style.display = 'block';
     if(window.MILEX_COPILOT) MILEX_COPILOT.refresh({ quiet: silent === true });
-    loadToday(); savePortalUrl();
+    loadToday(); loadFinance(); savePortalUrl();
   }
   // أول دخول للمدرس من الموقع المنشور: بيتسجّل عنوان الموقع عشان QR ولي الأمر المطبوع يفتح عليه (وبيتغيّر من الإعدادات)
   async function savePortalUrl(){
@@ -1224,6 +1244,25 @@
       show('tdLive', on ? dict.tdOn : dict.tdOff); document.getElementById('tdLiveItem').classList.toggle('on', on);
     });
   }
+  // ملخص المالية للشهر الحالي. آخر أرقام بتظهر فورًا (محفوظة للجلسة) وبعدها بتتحدّث من السيرفر
+  function paintFinance(f){
+    const put = (k, v) => document.querySelectorAll('[data-fin="' + k + '"]').forEach(el => el.textContent = v), n = v => Number(v).toLocaleString('en-US');
+    put('revenue', currentLang === 'ar' ? `${n(f.revenue)} ج.م` : `EGP ${n(f.revenue)}`); put('paid', n(f.paid)); put('unpaid', n(f.unpaid));
+    document.querySelectorAll('[data-fin="bar"]').forEach(el => el.style.width = (f.paid + f.unpaid ? Math.round(f.paid / (f.paid + f.unpaid) * 100) : 0) + '%');
+  }
+  async function loadFinance(){
+    try{ const c = JSON.parse(sessionStorage.getItem('tn.fin') || 'null'); if(c) paintFinance(c); }catch(e){}
+    const d = new Date(), grades = Object.values(MILEX.GRADES);
+    const count = async mk => { const rs = await Promise.all(grades.map(g => mk(supa.from(g.pay).select('qr_code', { count:'exact', head:true })))); const bad = rs.find(r => r.error); if(bad) throw bad.error; return rs.reduce((a, r) => a + (r.count || 0), 0); };
+    try{
+      const [pay, paid, unpaid] = await Promise.all([
+        supa.from('payment_history').select('amount_paid').eq('year', d.getFullYear()).eq('month', d.getMonth() + 1),
+        count(q => q.eq('payment_status', 'Paid')), count(q => q.neq('payment_status', 'Paid'))]);
+      if(pay.error) throw pay.error;
+      const f = { revenue: pay.data.reduce((a, r) => a + (Number(r.amount_paid) || 0), 0), paid, unpaid };
+      paintFinance(f); try{ sessionStorage.setItem('tn.fin', JSON.stringify(f)); }catch(e){}
+    }catch(e){ console.warn('finance summary', e); }
+  }
   function showAssistantHub(silent){
     milexSetActiveRole('assistant');
     document.getElementById('roleScreen').style.visibility = '';
@@ -1233,6 +1272,7 @@
     document.getElementById('assistantHubScreen').style.display = 'block';
     if(window.MILEX_COPILOT) MILEX_COPILOT.refresh();
     MILEX.applyPerms(document.getElementById('assistantHubScreen')); milexSyncSections(document.getElementById('assistantHubScreen'));
+    if(MILEX.can('payments')) loadFinance();
     MILEX.syncStaff().then(function(){ MILEX.applyPerms(document.getElementById('assistantHubScreen')); milexSyncSections(document.getElementById('assistantHubScreen')); });
   }
   function showRoleScreen(){
@@ -1243,12 +1283,14 @@
   }
 
   async function logoutTeacher(){
+    try{ sessionStorage.removeItem('tn.fin'); }catch(e){}
     milexClearSession(); MILEX.setStaff(null);
     try{ await supa.auth.signOut(); }catch(e){}
     showRoleScreen();
   }
 
   async function logoutAssistant(){
+    try{ sessionStorage.removeItem('tn.fin'); }catch(e){}
     milexClearAssistantSession(); MILEX.setStaff(null);
     try{ localStorage.removeItem('tn.mgAssistantOk'); await supa.auth.signOut(); }catch(e){}
     showRoleScreen();
