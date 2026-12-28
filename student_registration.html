@@ -1,24 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" style="visibility:hidden">
+<html lang="en">
 <head>
 <script src="milex-session.js"></script>
 <script src="milex-theme-sync.js" data-apply="1"></script>
-<meta name="milex-perm" content="register">
 <link rel="stylesheet" href="milex-dark.css">
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>
-  (function(){
-    try{
-      var teacher = JSON.parse(sessionStorage.getItem('tn.milexTeacherSession') || 'null');
-      var assistant = JSON.parse(sessionStorage.getItem('tn.milexAssistantSession') || 'null');
-      var allowed = (teacher && teacher.exp && Date.now() < teacher.exp) || (assistant && assistant.exp && Date.now() < assistant.exp);
-      if(!allowed) window.location.replace('index.html');
-      else document.documentElement.style.visibility = 'visible';
-    }catch(e){ window.location.replace('index.html'); }
-  })();
-</script>
+<!-- صفحة تسجيل عامة: أي طالب يقدر يفتحها ويسجّل من غير تسجيل دخول -->
 <title>Student Registration</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
